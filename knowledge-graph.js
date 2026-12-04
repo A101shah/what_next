@@ -107,7 +107,9 @@
     $("#kg-metrics").innerHTML='<div><strong>'+graph.concepts.length+'</strong><span>Curriculum concepts</span></div><div><strong>'+graph.prerequisites.length+'</strong><span>Prerequisite links</span></div><div><strong>'+skills+'</strong><span>Your declared skills</span></div><div><strong>'+passed+'</strong><span>Practice checks passed</span></div>';
     renderPersonalSkills();
     $("#kg-visible-count").textContent=visible.length+" concepts · "+edges.length+" visible connections";
-    if(selectedSkill)renderSkillDetail(selectedSkill);
+    const currentSkills=Array.isArray(read(PROFILE).technicalSkills)?read(PROFILE).technicalSkills:[];
+    if(selectedSkill&&currentSkills.includes(selectedSkill))renderSkillDetail(selectedSkill);
+    else if(selectedSkill){selectedSkill="";}
     else if(selectedId&&visibleIds.has(selectedId))renderDetail(selectedId);
     else if(selectedId&&mode!=="prerequisites"&&mode!=="unlocks"&&mode!=="route"){selectedId="";renderDetail("");}
   }
