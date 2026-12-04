@@ -8,6 +8,7 @@ test("workspace navigation is grouped and every view remains reachable",()=>{
  const routes=[...html.matchAll(/class="nav-item(?: active)?" data-view="([^"]+)"/g)].map(m=>m[1]);
  assert.deepEqual(routes,["overview","roadmap","knowledge-graph","assessment","skills","search","evidence","research","pulse","profile"]);
  assert.match(html,/DISCOVER &amp; ANALYZE/);assert.match(html,/id="sidebar-nav"/);
+ assert.match(html,/data-view="overview" aria-current="page"/);
  assert.equal((html.match(/class="overview-feature-grid"/g)||[]).length,2);
 });
 test("accessible shell provides skip navigation, main landmark and mobile scrim",()=>{
