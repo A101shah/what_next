@@ -38,3 +38,14 @@ Run `node --test tests/test_theme.mjs` for shell/design-system regression checks
 ## Profile-to-graph evidence bridge
 
 Career-topic completions saved in the profile now map through the canonical `topic_concepts` table into the knowledge graph as **self-reported** concepts. They are never upgraded to passed practice checks. Profile saves refresh the graph and intelligence panel in the same browser tab.
+
+
+## Automated release verification · 4 December 2026
+
+Verified on `main` at commit `9c5eb3f97e3d3d37a1446172a21a452d48cec41e`.
+
+- JavaScript syntax checks: passed.
+- Node.js regression suite: **68 passed, 0 failed**.
+- Python unit suite: **17 passed, 0 failed**.
+- GitHub Pages build and deploy workflow: **successful**.
+- Product-level visual inspection across real desktop/mobile browsers, screen-reader walkthrough, and cross-browser interaction checks: still outstanding. A successful Pages deployment confirms the publish job, not full visual/browser acceptance.
