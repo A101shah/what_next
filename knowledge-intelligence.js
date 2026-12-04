@@ -9,15 +9,18 @@
   let graph=null,paths=[],selected="",ranked=[];
   function read(key){try{const v=JSON.parse(localStorage.getItem(key)||"null");return v&&typeof v==="object"?v:{};}catch(_){return {};}}
   function evidence(){
-    const e=read(EVIDENCE_KEY),map=new Map((graph?.concepts||[]).map(c=>[c.concept_id,c]));
+    const e=read(EVIDENCE_KEY),profile=read(PROFILE_KEY),map=new Map((graph?.concepts||[]).map(c=>[c.concept_id,c]));
     const passed=new Set(Object.entries(e.assessmentResults||{}).filter(([id,v])=>map.has(id)&&v?.passed===true).map(([id])=>id));
     const declared=new Set((Array.isArray(e.selfReportedConcepts)?e.selfReportedConcepts:[]).filter(id=>map.has(id)&&!passed.has(id)));
+    // Profile topic checkboxes flow into the graph as self-reports, not assessment passes.
+    const completedTopics=new Set(Array.isArray(profile.completed)?profile.completed:[]);
+    (graph.topic_concepts||[]).forEach(link=>{if(completedTopics.has(link.topic_id)&&map.has(link.concept_id)&&!passed.has(link.concept_id))declared.add(link.concept_id);});
     return {passed,declared,known:new Set([...passed,...declared])};
   }
   const careerLabel=id=>paths.find(p=>p.id===id)?.label||id;
   function currentCareer(){const p=read(PROFILE_KEY);return paths.some(x=>x.id===p.career)?p.career:(paths[0]?.id||"");}
   function domainInterests(profile){
-    const map={coding:["programming","engineering"],modeling:["modeling","ai","machine learning"],data:["data","statistics"],math:["math","statistics"],research:["research"],engineering:["engineering","cloud"],design:["design"],security:["security"]};
+    const map={coding:["programming","engineering"],modeling:["ml","ai"],data:["data"],math:["math","data"],research:["communication","product","data"],engineering:["engineering","cloud"],design:["product","communication"],security:["security"]};
     const selectedInterests=new Set(Array.isArray(profile.interests)?profile.interests:[]);
     const domains=new Set();selectedInterests.forEach(k=>(map[k]||[]).forEach(v=>domains.add(v)));
     return domains;
@@ -41,7 +44,7 @@
       const alignment=focus.has(id)?1:0.55;
       const interest=interestDomains.size?(interestDomains.has(c.domain)?1:0.25):0.5;
       const unlock=unlocks/maxUnlock;
-      const readiness=prereqs.length?1:0.8;
+      const readiness=prereqs.length?prereqs.reduce((sum,id)=>sum+(ev.passed.has(id)?1:0.72),0)/prereqs.length:0.82;
       const parts={career:alignment*25,unlock:unlock*25,interest:interest*15,readiness:readiness*35};
       const score=Object.values(parts).reduce((a,b)=>a+b,0);
       const reasons=[];
