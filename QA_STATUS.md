@@ -1,4 +1,4 @@
-# WhatNext AI — UI cleanup and acceptance status
+# WhatNext — Product quality and acceptance status
 
 The current website includes Overview, Learning roadmap, Knowledge Graph 2.0 (interactive exploration and prerequisite route planning) with an explainable local Intelligence Engine, Skill checks, Skill studio, Learning search, Career Intelligence, Research Data Lab, World pulse and personal profile. The dedicated Career Studio resume/editor/export workspace and the experimental sequence-model research card have been removed.
 
@@ -24,3 +24,12 @@ The static HTML button inventory decreased from 43 to **40** after removing one 
 The local engine ranks eligible concepts using prerequisite readiness, direct career mapping, downstream unlock potential, and profile-interest alignment. It distinguishes recorded practice checks from self-reports and labels its ranking as an editorial priority rather than an ML prediction.
 
 New regression check: `node --test tests/test_knowledge_intelligence.mjs`. Full Node test execution and live-browser verification remain pending.
+
+
+## Executive experience refresh · 4 December 2026
+
+The workspace shell is reorganized into Workspace, Discover & Analyze, and Account navigation groups. The design system uses a deep-ink palette, electric-blue accent, restrained glass surfaces, consistent component treatments, and responsive interaction states.
+
+Accessibility and interaction additions include a skip link, explicit main landmark, labelled navigation, mobile navigation scrim, Escape-to-close behavior, and Ctrl/Cmd+K quick-search focus. Existing product views and learning/model modules remain in place.
+
+Run `node --test tests/test_theme.mjs` for shell/design-system regression checks. Visual browser acceptance, keyboard walkthrough, and mobile device testing remain required before calling the refresh fully production-verified.
