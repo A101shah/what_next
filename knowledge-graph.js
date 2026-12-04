@@ -135,6 +135,11 @@
   }
   function selectNode(id) {
     if (!conceptMap().has(id)) return;
+    if (!visible.some(n => n.concept_id === id)) {
+      $("#kg-career").value = "all";
+      $("#kg-domain").value = "all";
+      $("#kg-search").value = "";
+    }
     selectedId=id; renderGraph(); renderDetail(id);
     const detail=$("#kg-detail"); detail.scrollIntoView({behavior:"smooth",block:"nearest"});
   }
