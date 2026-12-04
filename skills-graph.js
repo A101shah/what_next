@@ -122,6 +122,7 @@
     model={nodes,edges,skills,concepts,evidence};
     fingerprint=JSON.stringify({skills,completed:profile.completed||[],passed:[...evidence.passed],declared:[...evidence.declared]});
     simulate();
+    syncAccessible();
     return model;
   }
   function simulate(){
@@ -161,6 +162,10 @@
     if(view==="learning"&&n.type!=="concept")return false;
     if(query&&!norm(n.label).includes(norm(query)))return false;
     return true;
+  }
+  function syncAccessible(){
+    const accessible=$("#skills-graph-accessible");
+    if(accessible)accessible.innerHTML=model.nodes.filter(visibleNode).map(n=>'<button type="button" data-skill-graph-node="'+esc(n.id)+'">'+esc(n.label)+' · '+esc(n.type==="group"?"Skill family":n.type==="skill"?"Declared technology":n.status==="passed"?"Practice check passed":"Recorded learning")+'</button>').join("");
   }
   function resize(){
     if(!canvas)return;
@@ -219,8 +224,6 @@
     ctx.restore();
     const info=$("#skills-graph-count");if(info){const skills=model.nodes.filter(n=>n.type==="skill").length,concepts=model.nodes.filter(n=>n.type==="concept").length;info.textContent=skills+" technologies · "+concepts+" recorded learning concepts · "+model.edges.length+" connections";}
     const empty=$("#skills-graph-empty");if(empty)empty.hidden=model.nodes.length>0;
-    const accessible=$("#skills-graph-accessible");
-    if(accessible)accessible.innerHTML=model.nodes.filter(visibleNode).map(n=>'<button type="button" data-skill-graph-node="'+esc(n.id)+'">'+esc(n.label)+' · '+esc(n.type==="group"?"Skill family":n.type==="skill"?"Declared technology":n.status==="passed"?"Practice check passed":"Recorded learning")+'</button>').join("");
   }
   function getHit(x,y){
     const wx=(x-offset.x)/scale,wy=(y-offset.y)/scale;
@@ -264,13 +267,13 @@
     canvas.addEventListener("pointerup",onPointerUp);
     canvas.addEventListener("pointercancel",onPointerUp);
     canvas.addEventListener("wheel",e=>{e.preventDefault();const r=canvas.getBoundingClientRect();zoomAt(scale*(e.deltaY<0?1.1:.9),e.clientX-r.left,e.clientY-r.top);},{passive:false});
-    $("#skills-graph-search")?.addEventListener("input",e=>{query=e.target.value.trim();draw();});
-    $("#skills-graph-view")?.addEventListener("change",e=>{view=e.target.value;if(selected&&!visibleNode(model.nodes.find(n=>n.id===selected)||{}))select(null);draw();});
+    $("#skills-graph-search")?.addEventListener("input",e=>{query=e.target.value.trim();syncAccessible();draw();});
+    $("#skills-graph-view")?.addEventListener("change",e=>{view=e.target.value;if(selected&&!visibleNode(model.nodes.find(n=>n.id===selected)||{}))select(null);syncAccessible();draw();});
     $("#skills-graph-accessible")?.addEventListener("click",e=>{const button=e.target.closest("[data-skill-graph-node]");if(button)select(model.nodes.find(n=>n.id===button.dataset.skillGraphNode));});
     $("#skills-graph-zoom-in")?.addEventListener("click",()=>zoomAt(scale*1.18));
     $("#skills-graph-zoom-out")?.addEventListener("click",()=>zoomAt(scale/1.18));
     $("#skills-graph-fit")?.addEventListener("click",fitView);
-    $("#skills-graph-reset")?.addEventListener("click",()=>{query="";view="all";$("#skills-graph-search").value="";$("#skills-graph-view").value="all";select(null);fitView();});
+    $("#skills-graph-reset")?.addEventListener("click",()=>{query="";view="all";$("#skills-graph-search").value="";$("#skills-graph-view").value="all";select(null);syncAccessible();fitView();});
     root.addEventListener("resize",()=>{const oldW=width,oldH=height;resize();if(oldW&&oldH)fitView();});
     root.addEventListener("storage",e=>{if(e.key===PROFILE||e.key===EVIDENCE)refresh(true);});
   }
