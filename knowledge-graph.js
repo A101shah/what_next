@@ -67,7 +67,8 @@
   function renderGraph(){
     if(!graph)return;
     const career=$("#kg-career").value, domain=$("#kg-domain").value, query=$("#kg-search").value.trim().toLowerCase();
-    const all=buildLayout(scopedIds(career)), ev=evidence(), focus=currentFocusIds(all);\n    layout=all.nodes;
+    const all=buildLayout(scopedIds(career)), ev=evidence(), focus=currentFocusIds(all);
+    layout=all.nodes;
     const matches=new Set(all.nodes.filter(n=>(domain==="all"||n.domain===domain)&&(!query||(n.name+" "+n.description+" "+n.domain).toLowerCase().includes(query))&&focus.has(n.concept_id)).map(n=>n.concept_id));
     visible=all.nodes.filter(n=>matches.has(n.concept_id));
     const visibleIds=new Set(visible.map(n=>n.concept_id));
