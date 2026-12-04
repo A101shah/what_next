@@ -17,7 +17,7 @@ test("accessible shell provides skip navigation, main landmark and mobile scrim"
 });
 test("brand and metadata use the WhatNext design identity",()=>{
  assert.match(html,/<title>WhatNext — Your learning, with direction<\/title>/);
- assert.match(html,/name="theme-color" content="#080D18"/);assert.match(html,/styles\.css\?v=executive-20261204/);
+ assert.match(html,/name="theme-color" content="#080D18"/);assert.match(html,/styles\.css\?v=skills-graph-20261204/);
  assert.match(html,/LEARNING, WITH DIRECTION/);
 });
 test("blue glass design tokens and responsive/reduced-motion rules are present",()=>{
@@ -31,7 +31,7 @@ test("experience layer adds keyboard search and safe mobile navigation",()=>{
  assert.match(experience,/event\.shiftKey/);
 });
 test("all application modules and existing product views are retained",()=>{
- for(const file of ["neural.js","search.js","skills.js","learning.js","assessment-ui.js","knowledge-graph.js","knowledge-intelligence.js","research-evidence.js","deployment-diagnostics.js","app.js"])assert.ok(html.includes(file),file);
+ for(const file of ["neural.js","search.js","skills.js","skills-graph.js","learning.js","assessment-ui.js","knowledge-graph.js","knowledge-intelligence.js","research-evidence.js","deployment-diagnostics.js","app.js"])assert.ok(html.includes(file),file);
  for(const id of ["view-overview","view-roadmap","view-knowledge-graph","view-assessment","view-skills","view-search","view-evidence","view-pulse","view-research","view-profile"])assert.ok(html.includes('id="'+id+'"'),id);
  const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(ids.length,new Set(ids).size,"HTML IDs must be unique");
  assert.equal([...css].reduce((depth,c)=>depth+(c==="{")-(c==="}"),0),0,"CSS braces must balance");
