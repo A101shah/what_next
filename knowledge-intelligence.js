@@ -92,7 +92,7 @@
       if(item){const target=$("#kg-target");if(target){target.value=item.id;$("#kg-build-route")?.click();}}
     });
     document.addEventListener("change",event=>{
-      if(event.target.matches('#kg-career,[name="career"],#profile-career'))window.setTimeout(render,50);
+      if(event.target.matches('#kg-career,#career-select,[name="career"],#profile-career'))window.setTimeout(render,50);
     });
     window.addEventListener("storage",render);
     const profileForm=$("#profile-form");profileForm?.addEventListener("submit",()=>window.setTimeout(render,100));
