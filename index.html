@@ -12,6 +12,7 @@
   <script src="skills.js" defer></script>
   <script src="learning.js" defer></script>
   <script src="assessment-ui.js" defer></script>
+  <script src="knowledge-graph.js" defer></script>
   <script src="research-evidence.js" defer></script>
   <script src="deployment-diagnostics.js" defer></script>
   <script src="app.js" defer></script>
@@ -24,6 +25,7 @@
     <nav class="nav">
       <button class="nav-item active" data-view="overview"><span class="nav-icon">◈</span> Overview</button>
       <button class="nav-item" data-view="roadmap"><span class="nav-icon">⌁</span> Learning roadmap</button>
+      <button class="nav-item" data-view="knowledge-graph"><span class="nav-icon">◎</span> Knowledge graph</button>
       <button class="nav-item" data-view="assessment"><span class="nav-icon">✓</span> Skill checks</button>
       <button class="nav-item" data-view="skills"><span class="nav-icon">▦</span> Skill studio</button>
       <button class="nav-item" data-view="search"><span class="nav-icon">⌕</span> Learning search</button>
@@ -104,6 +106,43 @@
         </article>
       </section>
 
+
+
+      <section class="view" id="view-knowledge-graph">
+        <div class="eyebrow">EXPLORE HOW KNOWLEDGE CONNECTS <span class="eyebrow-line"></span></div>
+        <div class="heading-row">
+          <div><h1>Your knowledge graph<span class="accent">.</span></h1><p class="lead">Explore the concepts, prerequisites and career pathways that connect your learning journey.</p></div>
+          <span class="outlined-tag">107 CONCEPTS · CURRICULUM GRAPH</span>
+        </div>
+        <article class="knowledge-graph-intro">
+          <div><span class="card-kicker">A MAP OF YOUR LEARNING UNIVERSE</span><h2>Every concept connects to something bigger.</h2>
+            <p>Trace recommended prerequisite relationships, discover shared foundations across careers, and inspect what each concept unlocks next. These links are human-curated curriculum suggestions—not measured learning requirements.</p>
+          </div>
+          <div class="knowledge-graph-metrics" id="kg-metrics" aria-live="polite"><div><strong>—</strong><span>Concepts in view</span></div><div><strong>—</strong><span>Prerequisite links</span></div><div><strong>—</strong><span>Completed signals</span></div></div>
+        </article>
+        <article class="panel kg-workspace">
+          <div class="kg-toolbar">
+            <div class="kg-filters">
+              <label>CAREER PATH<select id="kg-career"><option value="current">My current destination</option><option value="all">All career paths</option></select></label>
+              <label>DOMAIN<select id="kg-domain"><option value="all">All domains</option></select></label>
+              <label class="kg-search-label">FIND A CONCEPT<input id="kg-search" type="search" placeholder="Search concepts..." maxlength="90" autocomplete="off"></label>
+            </div>
+            <div class="kg-actions"><button type="button" class="outline-btn" id="kg-fit">Fit graph</button><button type="button" class="outline-btn" id="kg-reset">Clear selection</button></div>
+          </div>
+          <div class="kg-legend" aria-label="Graph legend">
+            <span><i class="kg-dot beginner"></i> Beginner</span><span><i class="kg-dot intermediate"></i> Intermediate</span><span><i class="kg-dot advanced"></i> Advanced</span><span><i class="kg-dot checked"></i> Practice check passed</span><span><i class="kg-dot declared"></i> Self-reported</span>
+            <span class="kg-edge-key">→ Recommended prerequisite order</span>
+          </div>
+          <div class="kg-canvas-wrap" id="kg-canvas-wrap" tabindex="0" aria-label="Scrollable interactive knowledge graph">
+            <div id="kg-canvas" class="kg-canvas"><p class="quiet-state">Loading the knowledge graph...</p></div>
+          </div>
+          <p class="kg-hint">Select any node to inspect its prerequisites, downstream concepts, career associations and suggested exercise. Scroll horizontally to explore deeper layers.</p>
+        </article>
+        <aside class="panel kg-detail" id="kg-detail" aria-live="polite">
+          <div class="kg-detail-empty"><span class="kg-detail-symbol">◎</span><h3>Select a concept</h3><p>Choose a node in the graph to reveal its connections and learning context.</p></div>
+        </aside>
+        <p class="kg-provenance">Graph provenance: human-curated curriculum concepts and proposed prerequisite links. A passed short check and a self-report are displayed separately; neither is a certification or proof of complete mastery.</p>
+      </section>
 
       <section class="view" id="view-assessment">
         <div class="eyebrow">PERSONALIZE YOUR NEXT STEP <span class="eyebrow-line"></span></div>

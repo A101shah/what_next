@@ -375,3 +375,38 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 /* Sidebar menu badges were decorative and have been removed from HTML. */
 
 
+
+
+/* Interactive curriculum knowledge graph */
+.knowledge-graph-intro{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,1fr);gap:22px;align-items:center;padding:25px;margin:0 0 16px;border:1px solid #397f83;border-radius:15px;background:linear-gradient(115deg,#1c373d,#172b31)}
+.knowledge-graph-intro h2{font-size:23px;color:#effafa;margin:10px 0}.knowledge-graph-intro p{font-size:12px;line-height:1.8;color:#b9d9da;max-width:760px}
+.knowledge-graph-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.knowledge-graph-metrics>div{background:#14282e;border:1px solid #355c65;border-radius:10px;padding:14px 9px;text-align:center;display:flex;flex-direction:column;gap:7px}
+.knowledge-graph-metrics strong{font-size:25px;color:#e5f9fa}.knowledge-graph-metrics span{font-size:10px;line-height:1.4;color:#a9ccce}
+.kg-workspace{padding:18px;min-width:0}.kg-toolbar{display:flex;justify-content:space-between;align-items:end;gap:15px;flex-wrap:wrap}
+.kg-filters{display:grid;grid-template-columns:1fr 1fr minmax(180px,1.3fr);gap:10px;flex:1;min-width:0}
+.kg-filters label{display:flex;flex-direction:column;gap:7px;font-size:9px;font-weight:800;letter-spacing:.9px;color:#a9d0d1}
+.kg-filters select,.kg-filters input{width:100%;min-width:0;min-height:41px;padding:9px 11px;background:#192e34;border:1px solid #3b6870;border-radius:8px;color:#e9f7f7;font-size:11px}
+.kg-filters select:focus-visible,.kg-filters input:focus-visible{outline:2px solid #8ddfe1;outline-offset:2px}
+.kg-actions{display:flex;gap:8px}.kg-actions button{font-size:10px;padding:9px 12px;white-space:nowrap}
+.kg-legend{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;margin:17px 0 12px;color:#b5d2d4;font-size:10px}
+.kg-legend>span{display:inline-flex;align-items:center;gap:6px}.kg-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#6c9fa3}.kg-dot.beginner{background:#67c5aa}.kg-dot.intermediate{background:#7d9fea}.kg-dot.advanced{background:#bd8de6}.kg-dot.checked{background:#65d59a}.kg-dot.declared{background:#e6bb75}.kg-edge-key{color:#8fbabc}
+.kg-canvas-wrap{height:650px;overflow:auto;border:1px solid #2c5059;border-radius:12px;background-color:#0d2027;background-image:radial-gradient(#34535b 1px,transparent 1px);background-size:22px 22px;overscroll-behavior:contain}
+.kg-canvas{min-width:100%;min-height:100%;width:max-content}.kg-svg{display:block;max-width:none}
+.kg-edge{fill:none;stroke:#548d91;stroke-width:1.35;opacity:.55;marker-end:url(#kg-arrow)}
+.kg-column-label{fill:#6e9a9e;font-size:10px;font-weight:800;letter-spacing:1.5px}
+.kg-node{cursor:pointer;outline:none;transition:opacity .15s}.kg-node text{fill:#d9eeee;font-size:10px;font-weight:600;pointer-events:none}.kg-node-core{stroke:#c0e9e9;stroke-width:1.4;fill:#467c83}.kg-node-halo{fill:#23464d;stroke:#548d91;stroke-width:1;opacity:.8}
+.kg-node.beginner .kg-node-core{fill:#67c5aa}.kg-node.intermediate .kg-node-core{fill:#7d9fea}.kg-node.advanced .kg-node-core{fill:#bd8de6}
+.kg-node.checked .kg-node-core{fill:#65d59a;stroke:#c5f6d8}.kg-node.declared .kg-node-core{fill:#e6bb75;stroke:#fff0c9}
+.kg-node.selected .kg-node-halo{stroke:#f5ffff;stroke-width:2.4;fill:#3b7379;opacity:1}.kg-node.faded{opacity:.22}.kg-node:focus-visible .kg-node-halo{stroke:#fff;stroke-width:3}
+.kg-hint{color:#9fc3c5;font-size:10px;line-height:1.6;margin:12px 2px 0}
+.kg-detail{margin:15px 0;padding:22px}.kg-detail-empty{text-align:center;padding:24px 10px}.kg-detail-symbol{font-size:30px;color:#78cbd0}.kg-detail-empty h3{color:#e6f5f5;margin:9px 0}.kg-detail-empty p{font-size:12px;color:#a9c9cb}
+.kg-detail-top{display:flex;justify-content:space-between;align-items:flex-start;gap:15px}.kg-detail-top h3{font-size:20px;color:#f1fbfb;margin:9px 0}.kg-detail-top p{font-size:12px;line-height:1.7;color:#b5d3d5;max-width:760px}
+.kg-status{flex-shrink:0;padding:7px 10px;border-radius:30px;background:#253e43;border:1px solid #496a70;color:#bcd4d6;font-size:10px}.kg-status.checked{background:#1c3c30;border-color:#4d8a68;color:#b8f0cb}.kg-status.declared{background:#3c3225;border-color:#826c44;color:#f0d49e}
+.kg-detail-tags,.kg-chip-list{display:flex;gap:7px;flex-wrap:wrap}.kg-detail-tags{margin:12px 0 18px}.kg-detail-tags span,.kg-chip-list span{padding:6px 9px;border:1px solid #3c646b;background:#203940;border-radius:7px;color:#bfe0e1;font-size:10px}
+.kg-detail-section{padding:15px 0;border-top:1px solid #2d4e56}.kg-detail-section h4{font-size:12px;color:#e1f1f1;margin:0 0 10px}.kg-detail-section h4 small{color:#82b9bb;margin-left:5px}.kg-detail-section p{font-size:11px;color:#b6d3d4;line-height:1.7;margin:0}
+.kg-chip-list button{padding:7px 9px;border-radius:7px;border:1px solid #3c646b;background:#203940;color:#cce9ea;font-size:10px;cursor:pointer}.kg-chip-list button:hover{border-color:#8ed9dc;background:#294a50}
+.kg-detail-section>a{display:inline-block;margin:0 12px 8px 0;color:#8fe1e3;font-size:11px;text-decoration:none}.kg-detail-section>a:hover{text-decoration:underline}
+.kg-muted{color:#91b2b5!important}.kg-detail-note,.kg-provenance{font-size:10px;line-height:1.7;color:#91b3b5}.kg-detail-note{margin-top:16px;padding-top:13px;border-top:1px solid #2d4e56}.kg-provenance{margin:8px 2px 20px}
+@media(max-width:900px){.knowledge-graph-intro{grid-template-columns:1fr}.kg-filters{grid-template-columns:1fr 1fr}.kg-search-label{grid-column:1/-1}}
+@media(max-width:560px){.knowledge-graph-intro{padding:17px}.knowledge-graph-metrics{gap:5px}.knowledge-graph-metrics>div{padding:11px 5px}.knowledge-graph-metrics strong{font-size:21px}.kg-workspace{padding:11px}.kg-filters{grid-template-columns:1fr}.kg-search-label{grid-column:auto}.kg-toolbar{align-items:stretch}.kg-actions button{flex:1}.kg-canvas-wrap{height:540px}.kg-detail{padding:15px}.kg-detail-top{flex-direction:column}.kg-status{align-self:flex-start}}
