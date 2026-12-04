@@ -3,6 +3,7 @@
   "use strict";
   function init(){
     const search=document.querySelector("#quick-search-query"),form=document.querySelector("#quick-search-form");
+    document.querySelector(".brand")?.addEventListener("click",event=>{event.preventDefault();document.querySelector('[data-view="overview"]')?.click();});
     const menu=document.querySelector("#mobile-menu"),sidebar=document.querySelector("#sidebar-nav"),scrim=document.querySelector("#sidebar-scrim");
     const sync=()=>document.body.classList.toggle("nav-open",Boolean(sidebar?.classList.contains("open")));
     document.addEventListener("keydown",event=>{
