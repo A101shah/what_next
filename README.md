@@ -44,6 +44,19 @@ node --check knowledge-graph.js
 node --test tests/test_knowledge_graph_ui.mjs tests/test_learning_graph.mjs
 ```
 
+## New: Knowledge Graph 2.0 — interactive learning intelligence
+
+The Knowledge Graph workspace is an interactive exploration and route-planning layer over the canonical 107-concept, 139-edge, six-career curriculum graph.
+
+- Explore the graph with zoom, drag-to-pan, keyboard-operable nodes, search, career/domain filters and focus modes for the full universe, prerequisites, downstream unlocks and a generated route.
+- Choose any target concept to build a prerequisite-aware learning route. The route includes missing concepts in prerequisite-depth order and respects existing browser-local passed-check and self-reported evidence without conflating the two.
+- Inspect each concept's direct foundations, downstream concepts, career mappings, demonstration task and mapped learning resources.
+- Uses native SVG/CSS and local data only. No graph service, third-party visualization dependency, new backend, telemetry or learner-progress upload.
+
+Relationships remain human-curated recommendations, not universal requirements. Self-reported knowledge is treated as known for route planning but is explicitly labelled unassessed. Practice checks are not certifications or proof of mastery.
+
+**Checks:** `node --check knowledge-graph.js` and `node --test tests/test_knowledge_graph_ui.mjs`.
+
 ## Public educational data research (separate from live learning)
 
 WhatNext keeps non-identifying EdNet English response preview aggregates, original source references, and optional offline EdNet/ASSISTments data import utilities. No individual student interaction records or student-level model weights are published. The 100-answer English preview is not technical learning evidence or neural next-topic training data. See [research source documentation](data/real_learning/README.md).
