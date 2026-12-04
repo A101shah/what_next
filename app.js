@@ -44,6 +44,7 @@ function persist() {
     // Keep the graph and recommendation engine in sync with the profile in this tab.
     window.WhatNextKnowledgeGraph?.refresh?.();
     window.WhatNextIntelligence?.refresh?.();
+    window.WhatNextSkillGraph?.refresh?.();
   }
   catch(err) { toast("Local storage is unavailable. Your changes may not persist."); }
 }
@@ -253,6 +254,7 @@ function renderSkillsStudio(path){
     $("#skill-list").textContent="Source-linked occupation examples are unavailable.";
     $("#skills-focus").textContent="Source not available.";
     renderDeclaredSkillList();
+    window.WhatNextSkillGraph?.refresh?.();
     return;
   }
   const profile=occupationTools(path);
@@ -299,6 +301,7 @@ function renderSkillsStudio(path){
   $("#skill-show-more").textContent='Show more ('+(available.length-limit)+' remaining) ↓';
   renderDeclaredSkillList();
   renderSkillFocus(profile,compare);
+  window.WhatNextSkillGraph?.refresh?.();
 }
 function renderDeclaredSkillList(){
   const engine=window.WhatNextSkills;
