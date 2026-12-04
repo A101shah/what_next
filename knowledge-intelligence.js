@@ -99,6 +99,8 @@
     });
     window.addEventListener("storage",render);
     const profileForm=$("#profile-form");profileForm?.addEventListener("submit",()=>window.setTimeout(render,100));
+    const graphView=$("#view-knowledge-graph");
+    if(graphView&&typeof MutationObserver!=="undefined")new MutationObserver(()=>{if(graphView.classList.contains("active"))render();}).observe(graphView,{attributes:true,attributeFilter:["class"]});
     document.addEventListener("visibilitychange",()=>{if(!document.hidden)render();});
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
