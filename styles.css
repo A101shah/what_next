@@ -427,3 +427,47 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 @media(max-width:1000px){.kg-commandbar{grid-template-columns:1fr}.kg-workspace-head{flex-direction:column}.kg-planner{grid-template-columns:1fr}}
 @media(max-width:720px){.kg-filters{grid-template-columns:1fr 1fr}.kg-search-label{grid-column:1/-1}.kg-lower-grid{grid-template-columns:1fr}.kg-planner-controls{grid-template-columns:1fr}.kg-planner-controls label{grid-column:auto}.kg-planner-controls button{width:100%}.kg-view-switch{width:100%}.kg-view-switch button{flex:1}.kg-actions{width:100%;justify-content:flex-end}.kg-canvas-wrap{height:550px}}
 @media(max-width:480px){.kg-commandbar,.kg-planner,.kg-workspace,.kg-detail,.kg-insight-card{padding:13px}.kg-command-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.kg-filters{grid-template-columns:1fr}.kg-search-label{grid-column:auto}.kg-canvas-footer span:last-child{display:none}.kg-route-step{min-width:165px}.kg-detail-top{flex-direction:column}}
+
+
+/* Knowledge Graph Intelligence Engine — explainable local recommendations */
+.ki-engine{margin:16px 0 20px;padding:22px;border-color:#3b6870;background:linear-gradient(145deg,#172d33,#12252b)}
+.ki-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:17px}
+.ki-heading h3{font-size:19px;color:#eaf8f8;margin:8px 0 5px}
+.ki-heading p{font-size:11px;line-height:1.7;color:#a9cacc;max-width:680px;margin:0}
+.ki-engine-pill{border:1px solid #47767c;border-radius:20px;padding:7px 10px;color:#aee6e6;font-size:9px;white-space:nowrap}
+.ki-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:16px 0}
+.ki-overview>div{padding:13px;border:1px solid #31545c;border-radius:10px;background:#172f35;display:flex;flex-direction:column;gap:5px}
+.ki-overview strong{font-size:23px;color:#e1f8f7;font-variant-numeric:tabular-nums}
+.ki-overview span{font-size:9px;color:#9fc5c7}
+.ki-content-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(230px,.8fr);gap:13px}
+.ki-recommendations,.ki-explain-panel{min-width:0}
+.ki-section-title{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin:4px 0 12px}
+.ki-section-title h4,.ki-explain-panel h4{font-size:13px;color:#e5f6f6;margin:0 0 4px}
+.ki-section-title p,.ki-explain-panel>p{font-size:10px;line-height:1.6;color:#9fc2c4;margin:0}
+.ki-section-title>span{font-size:9px;color:#8ed9d7;border:1px solid #345c63;border-radius:7px;padding:6px 8px}
+.ki-candidate-list{display:grid;gap:8px}
+.ki-candidate{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px;border:1px solid #31545c;border-radius:10px;background:#192f35}
+.ki-candidate.selected{border-color:#78cfcf;background:#1d3a40}
+.ki-rank{width:28px;height:28px;border-radius:8px;background:#2a5058;display:grid;place-items:center;color:#c4eeee;font-size:10px;font-weight:800}
+.ki-candidate-copy{min-width:0}
+.ki-candidate-copy strong{display:block;color:#e2f5f5;font-size:11px}
+.ki-candidate-copy small{display:block;color:#8eb9bb;font-size:9px;margin-top:4px;line-height:1.5}
+.ki-candidate button{border:1px solid #47727a;border-radius:7px;background:#23444b;color:#d4f0f0;padding:7px 9px;font-size:9px;cursor:pointer}
+.ki-candidate button:hover{border-color:#9be3df}
+.ki-explain-panel{padding:16px;border:1px solid #365e66;border-radius:11px;background:#142a30}
+.ki-explain-panel h4{margin:8px 0}
+.ki-explain-title{font-size:15px!important;color:#effafa!important}
+.ki-score-row{display:grid;grid-template-columns:1fr auto;gap:6px;margin:12px 0}
+.ki-score-row span{font-size:9px;color:#b5d1d2}
+.ki-score-row b{font-size:9px;color:#d8f3f2;font-variant-numeric:tabular-nums}
+.ki-score-track{grid-column:1/-1;height:5px;border-radius:8px;background:#2b4950;overflow:hidden}
+.ki-score-track i{display:block;height:100%;background:linear-gradient(90deg,#54aeb1,#a4e8dc);border-radius:8px}
+.ki-explain-section{border-top:1px solid #2d4e56;padding-top:10px;margin-top:12px}
+.ki-explain-section strong{display:block;color:#d9eeee;font-size:10px;margin-bottom:5px}
+.ki-explain-section p{font-size:9px;line-height:1.7;color:#a2c5c7;margin:0}
+.ki-score-legend{display:grid;gap:7px;margin-top:18px}
+.ki-score-legend span{font-size:9px;color:#a6c7c8;display:flex;align-items:center;gap:8px}
+.ki-score-legend i{width:7px;height:7px;border-radius:50%;background:#75cfc5}
+.ki-footnote{font-size:9px;line-height:1.7;color:#83aeb1;margin-top:15px;padding-top:12px;border-top:1px solid #2b4a51}
+@media(max-width:850px){.ki-content-grid{grid-template-columns:1fr}.ki-explain-panel{min-height:180px}}
+@media(max-width:520px){.ki-engine{padding:14px}.ki-heading{flex-direction:column}.ki-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.ki-candidate{grid-template-columns:28px minmax(0,1fr)}.ki-candidate button{grid-column:2;justify-self:start}}

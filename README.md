@@ -57,6 +57,19 @@ Relationships remain human-curated recommendations, not universal requirements. 
 
 **Checks:** `node --check knowledge-graph.js` and `node --test tests/test_knowledge_graph_ui.mjs`.
 
+
+## New: Knowledge Graph Intelligence Engine
+
+The Knowledge Graph workspace now includes an explainable, browser-local prioritization engine. It ranks eligible next concepts using four visible signals: prerequisite readiness, direct mapping to the selected career, downstream concepts unlocked, and alignment with saved profile interests.
+
+- Shows how many concepts are recorded as known, remaining in the selected career scope, currently eligible, and blocked by unfinished prerequisites.
+- Explains each recommendation with its score components, prerequisite evidence, downstream impact, and a suggested demonstration task.
+- Uses the canonical human-curated graph and the existing local learning-evidence/profile stores.
+- Scores are deterministic editorial priorities, **not** probabilities, employability scores, measured proficiency, or neural predictions.
+- No new backend, API, telemetry, or learner-progress upload. The engine reads profile and learning evidence in the browser.
+
+**Check locally:** `node --check knowledge-intelligence.js` and `node --test tests/test_knowledge_intelligence.mjs`.
+
 ## Public educational data research (separate from live learning)
 
 WhatNext keeps non-identifying EdNet English response preview aggregates, original source references, and optional offline EdNet/ASSISTments data import utilities. No individual student interaction records or student-level model weights are published. The 100-answer English preview is not technical learning evidence or neural next-topic training data. See [research source documentation](data/real_learning/README.md).
