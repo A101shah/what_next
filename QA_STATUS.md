@@ -23,7 +23,7 @@ The static HTML button inventory decreased from 43 to **40** after removing one 
 
 The local engine ranks eligible concepts using prerequisite readiness, direct career mapping, downstream unlock potential, and profile-interest alignment. It distinguishes recorded practice checks from self-reports and labels its ranking as an editorial priority rather than an ML prediction.
 
-New regression check: `node --test tests/test_knowledge_intelligence.mjs`. Full Node test execution and live-browser verification remain pending.
+New regression check: `node --test tests/test_knowledge_intelligence.mjs`. The full Node and Python suites later passed on main; live-browser visual verification remains outstanding.
 
 
 ## Executive experience refresh · 4 December 2026
