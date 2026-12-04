@@ -67,12 +67,12 @@
   function renderGraph(){
     if(!graph)return;
     const career=$("#kg-career").value, domain=$("#kg-domain").value, query=$("#kg-search").value.trim().toLowerCase();
-    const all=buildLayout(scopedIds(career)), ev=evidence(), focus=currentFocusIds(all);
+    const all=buildLayout(scopedIds(career)), ev=evidence(), focus=currentFocusIds(all);\n    layout=all.nodes;
     const matches=new Set(all.nodes.filter(n=>(domain==="all"||n.domain===domain)&&(!query||(n.name+" "+n.description+" "+n.domain).toLowerCase().includes(query))&&focus.has(n.concept_id)).map(n=>n.concept_id));
     visible=all.nodes.filter(n=>matches.has(n.concept_id));
     const visibleIds=new Set(visible.map(n=>n.concept_id));
     const selectedAnc=selectedId?ancestors(selectedId):new Set(),selectedDesc=selectedId?descendants(selectedId):new Set();
-    const routeSet=new Set(routeIds);
+    const routeSet=new Set([...routeIds,...(routeTarget?[routeTarget]:[])]);
     const edges=all.edges.filter(e=>visibleIds.has(e.from.concept_id)&&visibleIds.has(e.to.concept_id));
     const edgeMarkup=edges.map(e=>{
       const hot=selectedId&&(e.from.concept_id===selectedId||e.to.concept_id===selectedId||selectedAnc.has(e.from.concept_id)&&selectedDesc.has(e.to.concept_id))||routeSet.has(e.from.concept_id)&&routeSet.has(e.to.concept_id);
@@ -103,7 +103,7 @@
     const mount=$("#kg-route-result"),map=conceptMap(),ev=evidence();
     if(!routeTarget){mount.innerHTML='<div class="kg-route-empty">Choose a target concept to generate a prerequisite-aware learning route.</div>';return;}
     const target=map.get(routeTarget),full=[...ancestors(routeTarget),routeTarget],known=full.filter(id=>ev.known.has(id)).length;
-    if(!routeIds.length){mount.innerHTML='<div class="kg-route-success"><strong>You're already there.</strong><span>All concepts in this recommended prerequisite chain have a recorded learning signal for <b>'+esc(target.name)+'</b>. This is not a mastery certification.</span></div>';return;}
+    if(!routeIds.length){mount.innerHTML='<div class="kg-route-success"><strong>You are already there.</strong><span>All concepts in this recommended prerequisite chain have a recorded learning signal for <b>'+esc(target.name)+'</b>. This is not a mastery certification.</span></div>';return;}
     mount.innerHTML='<div class="kg-route-summary"><div><strong>'+routeIds.length+'</strong><span>concepts to explore</span></div><div><strong>'+known+'/'+full.length+'</strong><span>already recorded</span></div><div><strong>'+esc(target.name)+'</strong><span>your destination</span></div></div><div class="kg-route-list">'+routeIds.map((id,i)=>{const c=map.get(id),st=status(id,ev);return '<button type="button" class="kg-route-step '+st+'" data-kg-route="'+esc(id)+'"><span class="kg-route-number">'+(i+1)+'</span><span class="kg-route-step-copy"><b>'+esc(c.name)+'</b><small>'+esc(c.domain)+' · '+esc(c.level)+'</small></span><span class="kg-route-state">'+(st==="checked"?"✓":st==="declared"?"~":"↗")+'</span></button>';}).join("")+'</div><p class="kg-route-footnote">Order follows the curated prerequisite depth. Self-reported concepts are treated as known for route planning but remain unassessed.</p>';
   }
   function renderDetail(id){
