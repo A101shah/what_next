@@ -1,6 +1,6 @@
 # WhatNext AI — UI cleanup and acceptance status
 
-The current website includes Overview, Learning roadmap, Knowledge Graph 2.0 (interactive exploration and prerequisite route planning), Skill checks, Skill studio, Learning search, Career Intelligence, Research Data Lab, World pulse and personal profile. The dedicated Career Studio resume/editor/export workspace and the experimental sequence-model research card have been removed.
+The current website includes Overview, Learning roadmap, Knowledge Graph 2.0 (interactive exploration and prerequisite route planning) with an explainable local Intelligence Engine, Skill checks, Skill studio, Learning search, Career Intelligence, Research Data Lab, World pulse and personal profile. The dedicated Career Studio resume/editor/export workspace and the experimental sequence-model research card have been removed.
 
 ## Verification
 
@@ -17,3 +17,10 @@ On the published site, use Research Data Lab → **Run deployment check**, then 
 The static HTML button inventory decreased from 43 to **40** after removing one sidebar destination and two export/print buttons. The Career Intelligence prediction form, career choice within the profile, and Skill Studio remain active.
 
 **Hosting:** Changes merged to GitHub `main` are eligible for GitHub Pages branch deployment and any Vercel GitHub-connected deployment; their live status must be verified separately.
+
+
+## Knowledge Graph Intelligence Engine
+
+The local engine ranks eligible concepts using prerequisite readiness, direct career mapping, downstream unlock potential, and profile-interest alignment. It distinguishes recorded practice checks from self-reports and labels its ranking as an editorial priority rather than an ML prediction.
+
+New regression check: `node --test tests/test_knowledge_intelligence.mjs`. Full Node test execution and live-browser verification remain pending.
