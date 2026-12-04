@@ -7,7 +7,7 @@ const html=read("index.html"),css=read("styles.css"),experience=read("experience
 test("workspace navigation is grouped and every view remains reachable",()=>{
  const routes=[...html.matchAll(/class="nav-item(?: active)?" data-view="([^"]+)"/g)].map(m=>m[1]);
  assert.deepEqual(routes,["overview","roadmap","knowledge-graph","assessment","skills","search","evidence","research","pulse","profile"]);
- assert.match(html,/DISCOVER &amp; ANALYZE/);assert.match(html,/id="sidebar-nav"/);
+ assert.match(html,/DISCOVER &amp; ANALYZE/);assert.match(html,/id="sidebar-nav"/);\n assert.equal((html.match(/class="overview-feature-grid"/g)||[]).length,2);
 });
 test("accessible shell provides skip navigation, main landmark and mobile scrim",()=>{
  assert.match(html,/class="skip-link" href="#main-content"/);assert.match(html,/<main class="main" id="main-content"/);
