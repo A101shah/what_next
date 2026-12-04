@@ -39,7 +39,12 @@ function restore() {
   } catch(err) { console.warn("Stored profile unreadable; starting fresh."); }
 }
 function persist() {
-  try { localStorage.setItem(STORAGE_KEY,JSON.stringify(state.profile)); }
+  try {
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(state.profile));
+    // Keep the graph and recommendation engine in sync with the profile in this tab.
+    window.WhatNextKnowledgeGraph?.refresh?.();
+    window.WhatNextIntelligence?.refresh?.();
+  }
   catch(err) { toast("Local storage is unavailable. Your changes may not persist."); }
 }
 function toast(message) {
