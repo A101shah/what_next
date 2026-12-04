@@ -26,6 +26,8 @@ test("blue glass design tokens and responsive/reduced-motion rules are present",
 test("experience layer adds keyboard search and safe mobile navigation",()=>{
  assert.match(html,/experience\.js/);assert.match(experience,/metaKey\|\|event\.ctrlKey/);
  assert.match(experience,/quick-search-query/);assert.match(experience,/sidebar-scrim/);
+ assert.match(experience,/focus\(\{preventScroll:true\}\)/);
+ assert.match(experience,/event\.shiftKey/);
 });
 test("all application modules and existing product views are retained",()=>{
  for(const file of ["neural.js","search.js","skills.js","learning.js","assessment-ui.js","knowledge-graph.js","knowledge-intelligence.js","research-evidence.js","deployment-diagnostics.js","app.js"])assert.ok(html.includes(file),file);
