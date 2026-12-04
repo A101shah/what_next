@@ -14,7 +14,7 @@ test("route planner, graph modes, search and zoom controls are present",()=>{
  for(const mode of ["all","prerequisites","unlocks","route"])assert.ok(html.includes('data-kg-mode="'+mode+'"'));
 });
 test("route planner computes prerequisite closure and respects locally recorded evidence",()=>{
- assert.match(js,/function makeRoute\(target\)/);assert.match(js,/function ancestors\(id\)/);assert.match(js,/whatnext:learning:evidence:v1/);assert.match(js,/assessmentResults/);assert.match(js,/selfReportedConcepts/);
+ assert.match(js,/function makeRoute\(target\)/);assert.match(js,/function ancestors\(id\)/);assert.match(js,/whatnext:learning:evidence:v1/);assert.match(js,/assessmentResults/);assert.match(js,/selfReportedConcepts/);\n assert.match(js,/profile\.completed/);\n assert.match(js,/topic_concepts/);
 });
 test("graph interactions support keyboard access, zoom and drag-to-pan",()=>{
  assert.match(js,/tabindex="0"/);assert.match(js,/e\.key==="Enter"/);assert.match(js,/setZoom\(/);assert.match(js,/pointerdown/);assert.match(js,/pointermove/);
