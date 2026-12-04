@@ -1,12 +1,13 @@
 # WhatNext AI — UI cleanup and acceptance status
 
-The current website includes Overview, Learning roadmap, Skill checks, Skill studio, Learning search, Career Intelligence, Research Data Lab, World pulse and personal profile. The dedicated Career Studio resume/editor/export workspace and the experimental sequence-model research card have been removed.
+The current website includes Overview, Learning roadmap, the interactive Knowledge graph, Skill checks, Skill studio, Learning search, Career Intelligence, Research Data Lab, World pulse and personal profile. The dedicated Career Studio resume/editor/export workspace and the experimental sequence-model research card have been removed.
 
 ## Verification
 
-The cleanup preserves the existing **PCA → K-Means → MLP** occupational classifier and the **107-concept prerequisite graph**. Regression tests assert retired pages, handlers, training scripts and model-metric fields are absent.
+The cleanup preserves the existing **PCA → K-Means → MLP** occupational classifier and the **107-concept prerequisite graph**. The Knowledge graph workspace is a browser-only SVG visualization of that canonical graph; it adds no new prerequisite data or mastery claims. Regression tests assert retired pages, handlers, training scripts and model-metric fields are absent.
 
 ```bash
+node --check knowledge-graph.js
 node --test tests/*.mjs
 python -m unittest discover -s tests -v
 ```
