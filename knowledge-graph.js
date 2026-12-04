@@ -59,7 +59,7 @@
   }
   function currentFocusIds(all){
     if(mode==="all")return new Set(all.nodes.map(n=>n.concept_id));
-    if(mode==="route")return new Set([...routeIds,...(routeTarget?[routeTarget]:[])]);
+    if(mode==="route")return routeTarget?new Set([...ancestors(routeTarget),routeTarget]):new Set(routeIds);
     if(!selectedId)return new Set(all.nodes.map(n=>n.concept_id));
     const focus=mode==="prerequisites"?ancestors(selectedId):descendants(selectedId);
     focus.add(selectedId);return focus;
@@ -73,7 +73,7 @@
     visible=all.nodes.filter(n=>matches.has(n.concept_id));
     const visibleIds=new Set(visible.map(n=>n.concept_id));
     const selectedAnc=selectedId?ancestors(selectedId):new Set(),selectedDesc=selectedId?descendants(selectedId):new Set();
-    const routeSet=new Set([...routeIds,...(routeTarget?[routeTarget]:[])]);
+    const routeSet=routeTarget?new Set([...ancestors(routeTarget),routeTarget]):new Set(routeIds);
     const edges=all.edges.filter(e=>visibleIds.has(e.from.concept_id)&&visibleIds.has(e.to.concept_id));
     const edgeMarkup=edges.map(e=>{
       const hot=selectedId&&(e.from.concept_id===selectedId||e.to.concept_id===selectedId||selectedAnc.has(e.from.concept_id)&&selectedDesc.has(e.to.concept_id))||routeSet.has(e.from.concept_id)&&routeSet.has(e.to.concept_id);
