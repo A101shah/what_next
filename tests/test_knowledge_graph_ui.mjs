@@ -43,6 +43,6 @@ test("My achieved skills is the default graph, not a career destination graph",(
  assert.match(js,/function renderPersonalConceptDetail\(id\)/);
  assert.match(js,/skillConceptMap/);
  assert.match(js,/function conceptsForSkill\(name\)/);
- assert.match(js,/$("#kg-planner").classList.toggle\("kg-mode-hidden",personal\)/);
+ assert.ok(js.includes('$("#kg-planner").classList.toggle("kg-mode-hidden",personal)'));
  assert.doesNotMatch(html,/id="kg-personal-skills"/);
 });
