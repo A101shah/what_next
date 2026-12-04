@@ -11,7 +11,7 @@ test("Knowledge Graph 2.0 is linked from navigation and loads its dedicated work
 });
 test("route planner, graph modes, search and zoom controls are present",()=>{
  for(const id of ["kg-target","kg-build-route","kg-route-result","kg-career","kg-domain","kg-search","kg-canvas","kg-zoom-in","kg-zoom-out","kg-fit","kg-reset"])assert.match(html,new RegExp('id="'+id+'"'));
- for(const mode of ["all","prerequisites","unlocks","route"])assert.ok(html.includes('data-kg-mode="'+mode+'"'));
+ for(const mode of ["personal","all","prerequisites","unlocks","route"])assert.ok(html.includes('data-kg-mode="'+mode+'"'));
 });
 test("route planner computes prerequisite closure and respects locally recorded evidence",()=>{
  assert.match(js,/function makeRoute\(target\)/);assert.match(js,/function ancestors\(id\)/);assert.match(js,/whatnext:learning:evidence:v1/);assert.match(js,/assessmentResults/);assert.match(js,/selfReportedConcepts/);
@@ -28,14 +28,21 @@ test("graph workspace has responsive styling and focus states",()=>{
  assert.match(css,/\.kg-node:focus-visible/);assert.match(css,/@media\(max-width:480px\)/);assert.match(css,/\.kg-view-switch/);
 });
 
-test("personal Skill Studio inventory is represented in the knowledge graph workspace",()=>{
- assert.match(html,/id="kg-personal-skills"/);
- assert.match(html,/Technologies you have declared/);
- assert.match(js,/technicalSkills/);
- assert.match(js,/function renderPersonalSkills\(\)/);
- assert.match(js,/function renderSkillDetail\(name\)/);
- assert.match(js,/data-kg-skill/);
- assert.match(js,/skill_taxonomy\.json/);
- assert.match(js,/sql:\["data"\]/);
- assert.match(js,/Practice checks passed/);
+test("My achieved skills is the default graph, not a career destination graph",()=>{
+ assert.match(html,/data-kg-mode="personal"[^>]*>My achieved skills/);
+ assert.match(html,/data-kg-mode="all"[^>]*>Career destination/);
+ assert.match(html,/id="kg-planner"/);
+ assert.match(js,/mode="personal"/);
+ assert.match(js,/if\(mode==="personal"\)\{renderPersonalGraph\(\);return;\}/);
+ assert.match(js,/graph\.concepts\.filter\(c=>ev\.known\.has\(c\.concept_id\)\)/);
+ assert.match(js,/data-kg-personal-skill/);
+ assert.match(js,/data-kg-personal-concept/);
+ assert.match(js,/function personalEvidence\(\)/);
+ assert.match(js,/function renderPersonalGraph\(\)/);
+ assert.match(js,/function selectPersonalConcept\(id\)/);
+ assert.match(js,/function renderPersonalConceptDetail\(id\)/);
+ assert.match(js,/skillConceptMap/);
+ assert.match(js,/function conceptsForSkill\(name\)/);
+ assert.match(js,/$("#kg-planner").classList.toggle\("kg-mode-hidden",personal\)/);
+ assert.doesNotMatch(html,/id="kg-personal-skills"/);
 });
