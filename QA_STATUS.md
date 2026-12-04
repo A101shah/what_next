@@ -1,6 +1,6 @@
 # WhatNext AI — UI cleanup and acceptance status
 
-The current website includes Overview, Learning roadmap, the interactive Knowledge graph, Skill checks, Skill studio, Learning search, Career Intelligence, Research Data Lab, World pulse and personal profile. The dedicated Career Studio resume/editor/export workspace and the experimental sequence-model research card have been removed.
+The current website includes Overview, Learning roadmap, Knowledge Graph 2.0 (interactive exploration and prerequisite route planning), Skill checks, Skill studio, Learning search, Career Intelligence, Research Data Lab, World pulse and personal profile. The dedicated Career Studio resume/editor/export workspace and the experimental sequence-model research card have been removed.
 
 ## Verification
 
