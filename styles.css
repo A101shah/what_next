@@ -622,3 +622,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(max-width:760px){.learning-home,.real-data-home,.evidence-home,.skill-home,.roadmap-tool-brief,.deployment-check-panel,.research-downloads{align-items:flex-start;flex-direction:column}.learning-home>button,.real-data-home>button,.evidence-home>button,.skill-home>button{align-self:flex-start}.research-grid{grid-template-columns:1fr}.nn-layout{grid-template-columns:1fr}}
 
 @media(max-width:950px){.live-tag{display:none}.quick-search{min-width:220px;width:min(34vw,300px)}}
+
+/* Overview information architecture: feature cards work as a compact editorial grid. */
+.overview-feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-top:16px}
+.overview-feature-grid>.panel{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:14px;min-height:218px;margin:0}
+.overview-feature-grid>.panel>div{width:100%}
+.overview-feature-grid>.panel h2{font-size:17px;line-height:1.35;letter-spacing:-.55px;margin:9px 0 7px}
+.overview-feature-grid>.panel p{max-width:620px;margin-bottom:10px}
+.overview-feature-grid>.panel>button{margin-top:auto}
+@media(max-width:760px){.overview-feature-grid{grid-template-columns:1fr;gap:11px}.overview-feature-grid>.panel{min-height:0}}
