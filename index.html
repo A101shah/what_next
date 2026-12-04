@@ -125,9 +125,9 @@
 
       <section class="view" id="view-knowledge-graph">
   <div class="eyebrow">YOUR SKILLS. YOUR CONNECTIONS. YOUR NEXT MOVE. <span class="eyebrow-line"></span></div>
-  <div class="heading-row"><div><h1>Knowledge universe<span class="accent">.</span></h1><p class="lead">Explore the skills behind your ambitions. Find the next concept, trace its foundations and build a route to get there.</p></div><span class="outlined-tag">KNOWLEDGE GRAPH 2.0</span></div>
+  <div class="heading-row"><div><h1>Your skills &amp; knowledge map<span class="accent">.</span></h1><p class="lead">See the technologies you have declared alongside the learning concepts they connect to. Track what is self-reported, what you have checked, and what you can build next.</p></div><span class="outlined-tag">KNOWLEDGE GRAPH 2.0</span></div>
   <article class="kg-commandbar">
-    <div class="kg-command-copy"><span class="card-kicker">LEARNING INTELLIGENCE SYSTEM</span><h2>Don't just see the map. <span>Navigate it.</span></h2><p>One connected view of concepts, career pathways and your learning evidence.</p></div>
+    <div class="kg-command-copy"><span class="card-kicker">LEARNING INTELLIGENCE SYSTEM</span><h2>Don't just see the map. <span>Navigate it.</span></h2><p>Your personal technology stack, curriculum foundations and learning evidence — kept distinct and connected.</p></div>
     <div class="kg-command-stats" id="kg-metrics" aria-live="polite"><div><strong>—</strong><span>Concepts</span></div><div><strong>—</strong><span>Connections</span></div><div><strong>—</strong><span>Practice checks</span></div><div><strong>—</strong><span>Still to explore</span></div></div>
   </article>
   <article class="panel kg-planner">
@@ -145,9 +145,10 @@
       </div>
       <div class="kg-actions"><div class="kg-zoom"><button type="button" id="kg-zoom-out" aria-label="Zoom out">−</button><span id="kg-zoom-label">100%</span><button type="button" id="kg-zoom-in" aria-label="Zoom in">+</button></div><button type="button" class="outline-btn" id="kg-fit">Fit</button><button type="button" class="outline-btn" id="kg-reset">Reset</button></div>
     </div>
-    <div class="kg-legend"><span><i class="kg-dot beginner"></i> Beginner</span><span><i class="kg-dot intermediate"></i> Intermediate</span><span><i class="kg-dot advanced"></i> Advanced</span><span><i class="kg-dot checked"></i> Practice check passed</span><span><i class="kg-dot declared"></i> Self-reported</span><span><i class="kg-line-key"></i> Recommended prerequisite</span></div>
+    <div class="kg-legend"><span><i class="kg-dot beginner"></i> Beginner</span><span><i class="kg-dot intermediate"></i> Intermediate</span><span><i class="kg-dot advanced"></i> Advanced</span><span><i class="kg-dot checked"></i> Practice check passed</span><span><i class="kg-dot declared"></i> Self-reported concept</span><span><i class="kg-line-key"></i> Recommended prerequisite</span></div>
     <div class="kg-canvas-wrap" id="kg-canvas-wrap" tabindex="0" aria-label="Interactive knowledge graph. Drag to pan, use plus and minus to zoom, and select nodes to inspect concepts."><div id="kg-canvas" class="kg-canvas"><p class="quiet-state">Loading your knowledge universe…</p></div></div>
-    <div class="kg-canvas-footer"><span id="kg-visible-count">Preparing graph…</span><span>Drag to pan · Select a node · Zoom to explore</span></div>
+    <div class="kg-canvas-footer"><span id="kg-visible-count">Preparing graph…</span><span>Select a concept to inspect its foundations</span></div>
+    <section class="kg-personal-layer" aria-labelledby="kg-personal-heading"><div class="kg-personal-head"><div><span class="kg-step">YOUR PERSONAL SKILL LAYER</span><h4 id="kg-personal-heading">Technologies you have declared</h4><p>These are the actual tools in your Skill Studio profile. Select one to see its related learning areas.</p></div><button type="button" class="outline-btn" data-go="skills">Manage skills ↗</button></div><div id="kg-personal-skills" class="kg-personal-skills" aria-live="polite"><p class="quiet-state">Loading your declared skills…</p></div></section>
   </article>
   <div class="kg-lower-grid">
     <aside class="panel kg-detail" id="kg-detail" aria-live="polite"><div class="kg-detail-empty"><span class="kg-detail-symbol">◎</span><h3>Select a concept</h3><p>Inspect its foundations, unlocks, career connections and suggested practical work.</p></div></aside>
