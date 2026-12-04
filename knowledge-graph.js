@@ -7,7 +7,7 @@
   const STORAGE = "whatnext:learning:evidence:v1";
   const PROFILE = "whatnext:profile:v1";
   const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  let graph=null, paths=[], taxonomy=null, selectedId="", selectedSkill="", mode="all", zoom=1, layout=[], visible=[], routeIds=[], routeTarget="", drag=null;
+  let graph=null, paths=[], taxonomy=null, selectedId="", selectedSkill="", mode="personal", zoom=1, layout=[], visible=[], routeIds=[], routeTarget="", drag=null;
 
   function read(key){try{const v=JSON.parse(localStorage.getItem(key)||"null");return v&&typeof v==="object"?v:{};}catch(_){return {};}}
   function evidence(){
@@ -25,7 +25,113 @@
   function skillCategory(name){const key=normSkill(name);for(const term of taxonomy?.terms||[])if([term.name,...(term.aliases||[])].some(x=>normSkill(x)===key))return term.category;return "other";}
   const skillDomains={languages:["programming","engineering"],backend:["engineering","cloud"],databases:["data","engineering"],data:["data","ml","ai","math"],devtools:["engineering","cloud"],frontend:["engineering","product"],creative:["product","communication"],business:["product","communication"],other:["engineering","product"]};
   function relatedConcepts(name){const key=normSkill(name);const exact={python:["programming"],sql:["data"],pandas:["data"],numpy:["data","math"],"scikit learn":["ml","data"],tensorflow:["ml","ai"],pytorch:["ml","ai"],docker:["cloud","engineering"],kubernetes:["cloud"],aws:["cloud"],azure:["cloud"],git:["engineering"],github:["engineering"],react:["engineering","product"],javascript:["engineering","programming"],html:["engineering"],css:["engineering","product"],figma:["product"],tableau:["data","product"],"power bi":["data"],postgresql:["data"],mysql:["data"],mongodb:["data"],fastapi:["engineering","cloud"],flask:["engineering"],"node.js":["engineering"],php:["engineering"]};const domains=exact[key]||skillDomains[skillCategory(name)]||skillDomains.other;return graph.concepts.filter(c=>domains.includes(c.domain)).slice(0,4);}
-  function renderSkillDetail(name){selectedSkill=name;selectedId="";const category=skillCategory(name),related=relatedConcepts(name);$("#kg-detail").innerHTML='<div class="kg-detail-top"><div><span class="card-kicker">YOUR DECLARED SKILL</span><h3>'+esc(name)+'</h3><p>This technology is in your Skill Studio stack. It is self-reported, not an independently verified proficiency score.</p></div><span class="kg-status declared">Self-reported</span></div><div class="kg-detail-tags"><span>'+esc(category.replace(/-/g," "))+'</span><span>Personal skill</span><span>Not assessed</span></div><div class="kg-detail-section"><h4>Related learning areas</h4><p class="kg-muted">These are contextual links, not prerequisites or proof of proficiency.</p><div class="kg-chip-list">'+related.map(c=>'<button type="button" data-kg-open="'+esc(c.concept_id)+'">'+esc(c.name)+' ↗</button>').join("")+'</div></div><p class="kg-detail-note">Complete a relevant practice check to add a separate learning-evidence signal.</p>';$("#kg-insight-content").innerHTML='<div class="kg-insight-stat"><b>'+related.length+'</b><span>related learning areas</span></div><p><b>'+esc(name)+'</b> is part of your declared technical skill stack.</p><p>It is shown separately from assessment results to keep the evidence clear.</p>';}
+  function renderSkillDetail(name){selectedSkill=name;selectedId="";const category=skillCategory(name),ev=evidence(),related=conceptsForSkill(name).filter(c=>ev.known.has(c.concept_id));$("#kg-detail").innerHTML='<div class="kg-detail-top"><div><span class="card-kicker">YOUR DECLARED SKILL</span><h3>'+esc(name)+'</h3><p>This technology is in your Skill Studio stack. It is self-reported; the links below appear only where you have separately recorded learning evidence.</p></div><span class="kg-status declared">Self-reported</span></div><div class="kg-detail-tags"><span>'+esc(category.replace(/-/g," "))+'</span><span>Personal skill</span><span>Not assessed</span></div><div class="kg-detail-section"><h4>Related learning areas</h4><p class="kg-muted">These concepts have their own recorded learning signal. Declaring the technology did not automatically mark them as learned.</p><div class="kg-chip-list">'+related.map(c=>'<button type="button" data-kg-open="'+esc(c.concept_id)+'">'+esc(c.name)+' ↗</button>').join("")+'</div></div><p class="kg-detail-note">Complete a relevant practice check to add a separate learning-evidence signal.</p>';$("#kg-insight-content").innerHTML='<div class="kg-insight-stat"><b>'+related.length+'</b><span>related learning areas</span></div><p><b>'+esc(name)+'</b> is part of your declared technical skill stack.</p><p>It is shown separately from assessment results to keep the evidence clear.</p>';}
+
+  const skillConceptMap={
+    python:["python-basics","python-control-flow","python-functions","python-packages","python-automation","algorithms-basics"],
+    sql:["sql-basics","sql-joins","db-modeling","sql-performance"],
+    pandas:["pandas-basics","data-joins","missing-data","eda"],
+    numpy:["numpy-arrays","linear-algebra"],
+    "scikit learn":["train-test-split","cross-validation","model-metrics","regression-basics","logistic-regression","decision-trees","ensemble-methods","feature-engineering","pca-basics","kmeans-basics","svm-basics"],
+    pytorch:["nn-basics","backpropagation","pytorch-basics","gradient-descent"],
+    tensorflow:["nn-basics","backpropagation","gradient-descent"],
+    keras:["nn-basics","backpropagation"],
+    docker:["containers-basics","docker-practice","app-deployment"],
+    kubernetes:["containers-basics","deployment-strategies","observability","cloud-architecture"],
+    git:["git-basics","git-collaboration"],
+    github:["git-basics","git-collaboration","ci-basics"],
+    javascript:["javascript-basics","html-css","api-design"],
+    typescript:["javascript-basics","html-css","api-design"],
+    html:["html-css"],css:["html-css"],bootstrap:["html-css"],"tailwind css":["html-css"],
+    react:["javascript-basics","html-css","api-design"],
+    "node.js":["javascript-basics","api-design","api-validation","app-deployment"],
+    fastapi:["api-design","api-validation","model-serving","app-deployment"],
+    flask:["api-design","api-validation","app-deployment"],
+    django:["api-design","api-validation","app-deployment"],
+    php:["html-css","api-design","api-validation","app-deployment"],
+    postgresql:["sql-basics","sql-joins","db-modeling","sql-performance"],
+    mysql:["sql-basics","sql-joins","db-modeling","sql-performance"],
+    mongodb:["db-modeling","api-design"],
+    redis:["caching-basics","systems-design"],
+    aws:["cloud-compute","cloud-storage","cloud-iam","cloud-networking","cloud-architecture","app-deployment"],
+    azure:["cloud-compute","cloud-storage","cloud-iam","cloud-architecture"],
+    "google cloud":["cloud-compute","cloud-storage","cloud-iam","cloud-architecture"],
+    linux:["linux-shell","linux-permissions","containers-basics"],
+    terraform:["infra-as-code","cloud-architecture","deployment-strategies"],
+    jupyter:["python-basics","pandas-basics","numpy-arrays","eda"],
+    tableau:["data-visualization","interactive-dashboards","data-storytelling"],
+    "power bi":["data-visualization","interactive-dashboards","kpi-dashboards"],
+    excel:["spreadsheet-basics","spreadsheet-formulas"],
+    matplotlib:["data-visualization"],seaborn:["data-visualization"],
+    xgboost:["ensemble-methods","model-metrics"],
+    figma:["requirements-gathering","product-communication"]
+  };
+  function conceptsForSkill(name){
+    const key=normSkill(name);
+    const canonical=(taxonomy?.terms||[]).find(t=>[t.name,...(t.aliases||[])].some(x=>normSkill(x)===key))?.name;
+    const ids=skillConceptMap[normSkill(canonical||name)]||[];
+    const map=conceptMap();
+    return ids.map(id=>map.get(id)).filter(Boolean);
+  }
+  function personalEvidence(){
+    const ev=evidence(),profile=read(PROFILE);
+    const skills=[...new Set((Array.isArray(profile.technicalSkills)?profile.technicalSkills:[]).filter(x=>typeof x==="string"&&x.trim()).map(x=>x.trim()))];
+    const concepts=graph.concepts.filter(c=>ev.known.has(c.concept_id));
+    return {skills,concepts,passed:ev.passed,declared:ev.declared,known:ev.known};
+  }
+  function renderPersonalGraph(){
+    const data=personalEvidence(),query=$("#kg-search").value.trim().toLowerCase();
+    const skillItems=data.skills.filter(name=>!query||(name+" "+skillCategory(name)).toLowerCase().includes(query));
+    const conceptIds=new Set(data.concepts.filter(c=>!query||(c.name+" "+c.domain).toLowerCase().includes(query)).map(c=>c.concept_id));
+    const conceptLayout=buildLayout(conceptIds),offsetX=430;
+    const height=Math.max(620,conceptLayout.height,skillItems.length*58+150);
+    const width=Math.max(1120,conceptLayout.width+offsetX+100);
+    const conceptNodes=conceptLayout.nodes.map(n=>({...n,x:n.x+offsetX}));
+    const conceptById=new Map(conceptNodes.map(n=>[n.concept_id,n]));
+    const skillNodes=skillItems.map((name,i)=>({name,category:skillCategory(name),x:80,y:85+(height-170)*(i+1)/(skillItems.length+1)}));
+    const skillLinks=[];
+    skillNodes.forEach(skill=>conceptsForSkill(skill.name).forEach(c=>{const target=conceptById.get(c.concept_id);if(target)skillLinks.push({from:skill,to:target});}));
+    const prerequisiteLinks=conceptLayout.edges.map(e=>({from:{x:e.from.x+offsetX,y:e.from.y},to:{x:e.to.x+offsetX,y:e.to.y}}));
+    const q=esc;
+    const edgeMarkup=prerequisiteLinks.map(e=>'<path class="kg-edge personal-prerequisite-link" d="M '+(e.from.x+10)+' '+e.from.y+' C '+(e.from.x+105)+' '+e.from.y+', '+(e.to.x-105)+' '+e.to.y+', '+(e.to.x-12)+' '+e.to.y+'"/>').join("")+
+      skillLinks.map(e=>'<path class="kg-edge personal-skill-link" d="M 345 '+e.from.y+' C 410 '+e.from.y+', '+(e.to.x-100)+' '+e.to.y+', '+(e.to.x-12)+' '+e.to.y+'"/>').join("");
+    const skillMarkup=skillNodes.map(n=>{
+      const selected=selectedSkill===n.name;
+      const linked=conceptsForSkill(n.name).filter(c=>conceptIds.has(c.concept_id)).length;
+      return '<g class="kg-personal-skill-node'+(selected?' selected':'')+'" data-kg-personal-skill="'+q(n.name)+'" tabindex="0" role="button" aria-label="'+q(n.name+', self-reported technology, '+linked+' recorded learning links')+'"><rect x="'+n.x+'" y="'+(n.y-19)+'" width="265" height="38" rx="10"/><circle cx="'+(n.x+14)+'" cy="'+n.y+'" r="5"/><text x="'+(n.x+28)+'" y="'+(n.y+4)+'">'+q(n.name.length>29?n.name.slice(0,27)+"…":n.name)+'</text><title>'+q(n.name)+' · '+q(n.category)+' · declared in Skill Studio</title></g>';
+    }).join("");
+    const conceptMarkup=conceptNodes.map(n=>{
+      const st=status(n.concept_id,data),selected=selectedId===n.concept_id;
+      const label=n.name.length>30?n.name.slice(0,28)+"…":n.name;
+      return '<g class="kg-node '+q(n.level)+' '+st+(selected?' selected':'')+'" data-kg-personal-concept="'+q(n.concept_id)+'" tabindex="0" role="button" aria-label="'+q(n.name+', '+(st==="checked"?"practice check passed":"self-reported learning"))+'"><circle class="kg-node-halo" cx="'+n.x+'" cy="'+n.y+'" r="'+(selected?18:14)+'"/><circle class="kg-node-core" cx="'+n.x+'" cy="'+n.y+'" r="'+(selected?8:6)+'"/><text x="'+(n.x+21)+'" y="'+(n.y+4)+'">'+q(label)+'</text><title>'+q(n.name)+' · '+q(st==="checked"?"Practice check passed":"Self-reported learning")+'</title></g>';
+    }).join("");
+    const headers='<g class="kg-personal-headers"><text x="80" y="30">MY DECLARED TECHNOLOGIES</text><text x="'+offsetX+'" y="30">LEARNING CONCEPTS I HAVE RECORDED</text><line x1="390" y1="48" x2="390" y2="'+(height-30)+'"/></g>';
+    $("#kg-canvas").style.width=Math.round(width*zoom)+"px";
+    $("#kg-canvas").style.height=Math.round(height*zoom)+"px";
+    if(!skillNodes.length&&!conceptNodes.length){
+      $("#kg-canvas").innerHTML='<div class="kg-personal-empty"><span>◎</span><h3>Your skill map is ready to be built.</h3><p>Add technologies you have actually used in Skill Studio, mark learning topics you have completed, or pass a short skill check. Your recorded skills will appear here — not a pre-filled career wish-list.</p><button type="button" class="primary-btn" data-go="skills">Add my skills ↗</button></div>';
+    }else{
+      $("#kg-canvas").innerHTML='<svg class="kg-svg kg-personal-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+width+' '+height+'" width="'+Math.round(width*zoom)+'" height="'+Math.round(height*zoom)+'" role="img" aria-label="Personal skill graph showing declared technologies connected only to learning concepts with recorded evidence"><g>'+headers+'</g><g class="kg-edges">'+edgeMarkup+'</g><g class="kg-nodes">'+conceptMarkup+'</g><g class="kg-personal-skills">'+skillMarkup+'</g></svg>';
+    }
+    const conceptCount=data.concepts.length,passedCount=data.concepts.filter(c=>data.passed.has(c.concept_id)).length;
+    $("#kg-metrics").innerHTML='<div><strong>'+data.skills.length+'</strong><span>Technologies declared</span></div><div><strong>'+conceptCount+'</strong><span>Learning concepts recorded</span></div><div><strong>'+passedCount+'</strong><span>Practice checks passed</span></div><div><strong>'+skillLinks.length+'</strong><span>Skill-to-learning links</span></div>';
+    $("#kg-visible-count").textContent=data.skills.length+" declared technologies · "+conceptCount+" recorded concepts · "+skillLinks.length+" mapped links";
+    $("#kg-legend").innerHTML='<span><i class="kg-dot declared"></i> Technology you declared</span><span><i class="kg-dot checked"></i> Practice check passed</span><span><i class="kg-dot intermediate"></i> Completed / self-reported concept</span><span><i class="kg-line-key"></i> Mapped relationship to recorded learning</span>';
+    if(selectedSkill&&data.skills.includes(selectedSkill))renderSkillDetail(selectedSkill);
+    else if(selectedId&&data.known.has(selectedId))renderDetail(selectedId);
+    else if(!selectedSkill&&!selectedId)renderPersonalEmptyDetail(data);
+    else{selectedSkill="";selectedId="";renderPersonalEmptyDetail(data);}
+    $("#kg-insight-content").innerHTML='<div class="kg-insight-stat"><b>'+conceptCount+'</b><span>learning concepts in your personal map</span></div><p>'+passedCount+' concepts have a passed practice check; '+(conceptCount-passedCount)+' are self-reported or marked complete.</p><p>Only concepts with a recorded signal are included. Career requirements are not mixed into this view.</p>';
+    layout=conceptNodes;
+  }
+  function renderPersonalEmptyDetail(data){
+    $("#kg-detail").innerHTML='<div class="kg-detail-empty"><span class="kg-detail-symbol">◎</span><h3>Your recorded skills</h3><p>Select a technology or recorded learning concept in the graph to inspect its connections. Add more in Skill Studio or Skill Checks.</p></div>';
+  }
+  function selectPersonalConcept(id){
+    if(!conceptMap().has(id))return;
+    selectedId=id;selectedSkill="";renderPersonalGraph();renderDetail(id);
+  }
+
   const careerLabel=id=>paths.find(p=>p.id===id)?.label||id;
   function careerFromProfile(){const p=read(PROFILE);return String(p.career||paths[0]?.id||"ai");}
   function scopedIds(career){
@@ -75,6 +181,7 @@
   }
   function renderGraph(){
     if(!graph)return;
+    if(mode==="personal"){renderPersonalGraph();return;}
     const career=$("#kg-career").value, domain=$("#kg-domain").value, query=$("#kg-search").value.trim().toLowerCase();
     const all=buildLayout(scopedIds(career)), ev=evidence(), focus=currentFocusIds(all);
     layout=all.nodes;
@@ -105,7 +212,6 @@
     $("#kg-zoom-label").textContent=Math.round(zoom*100)+"%";
     const passed=visible.filter(n=>ev.passed.has(n.concept_id)).length,skills=Array.isArray(read(PROFILE).technicalSkills)?read(PROFILE).technicalSkills.length:0;
     $("#kg-metrics").innerHTML='<div><strong>'+graph.concepts.length+'</strong><span>Curriculum concepts</span></div><div><strong>'+graph.prerequisites.length+'</strong><span>Prerequisite links</span></div><div><strong>'+skills+'</strong><span>Your declared skills</span></div><div><strong>'+passed+'</strong><span>Practice checks passed</span></div>';
-    renderPersonalSkills();
     $("#kg-visible-count").textContent=visible.length+" concepts · "+edges.length+" visible connections";
     const currentSkills=Array.isArray(read(PROFILE).technicalSkills)?read(PROFILE).technicalSkills:[];
     if(selectedSkill&&currentSkills.includes(selectedSkill))renderSkillDetail(selectedSkill);
@@ -150,7 +256,7 @@
     const node=$("#kg-canvas").querySelector('[data-kg-node="'+CSS.escape(id)+'"]');
     if(node){const wrap=$("#kg-canvas-wrap");wrap.scrollTo({left:Math.max(0,node.getBBox().x*zoom-wrap.clientWidth/2),top:Math.max(0,node.getBBox().y*zoom-wrap.clientHeight/2),behavior:"smooth"});}
   }
-  function updateModeButtons(){document.querySelectorAll("[data-kg-mode]").forEach(b=>{const active=b.dataset.kgMode===mode;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active));});}
+  function updateModeButtons(){document.querySelectorAll("[data-kg-mode]").forEach(b=>{const active=b.dataset.kgMode===mode;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active));});const personal=mode==="personal";$("#kg-planner").classList.toggle("kg-mode-hidden",personal);document.querySelectorAll(".kg-career-filter,.kg-domain-filter").forEach(el=>el.classList.toggle("kg-mode-hidden",personal));const label=$(".kg-search-label");if(label)label.firstChild.textContent=personal?"SEARCH MY SKILLS":"SEARCH THE GRAPH";$("#kg-search").placeholder=personal?"Search your technologies and learned concepts…":"Try Python, statistics, cloud…";}
   function setZoom(value,center){
     const wrap=$("#kg-canvas-wrap"),old=zoom;zoom=Math.max(.45,Math.min(1.5,value));
     const cx=wrap.scrollLeft+wrap.clientWidth/2,cy=wrap.scrollTop+wrap.clientHeight/2;
@@ -162,7 +268,7 @@
     career.innerHTML='<option value="current">My current destination</option><option value="all">All career paths</option>'+paths.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.label)+'</option>').join("");
     domain.innerHTML='<option value="all">All domains</option>'+[...new Set(graph.concepts.map(c=>c.domain))].sort().map(d=>'<option value="'+esc(d)+'">'+esc(d.replace(/-/g," "))+'</option>').join("");
     target.innerHTML='<option value="">Choose a concept to unlock…</option>'+graph.concepts.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(c=>'<option value="'+esc(c.concept_id)+'">'+esc(c.name)+' · '+esc(c.domain)+'</option>').join("");
-    career.value="current";
+    career.value="current";mode="personal";updateModeButtons();
     career.addEventListener("change",()=>{selectedId="";renderGraph();renderDetail("");});
     domain.addEventListener("change",renderGraph);$("#kg-search").addEventListener("input",renderGraph);
     $("#kg-build-route").addEventListener("click",()=>{
@@ -171,13 +277,13 @@
       career.value="all";domain.value="all";$("#kg-search").value="";
       updateModeButtons();renderRoute();renderGraph();renderDetail(id);
     });
-    document.querySelectorAll("[data-kg-mode]").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.kgMode;updateModeButtons();renderGraph();}));
+    document.querySelectorAll("[data-kg-mode]").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.kgMode;selectedId="";selectedSkill="";updateModeButtons();renderGraph();if(mode==="personal")renderPersonalEmptyDetail(personalEvidence());else renderDetail("");}));
     $("#kg-zoom-in").addEventListener("click",()=>setZoom(zoom+.15,true));
     $("#kg-zoom-out").addEventListener("click",()=>setZoom(zoom-.15,true));
     $("#kg-fit").addEventListener("click",()=>{zoom=Math.max(.45,Math.min(1,($("#kg-canvas-wrap").clientWidth-35)/Math.max(1100,layout.reduce((m,n)=>Math.max(m,n.x),0)+300)));$("#kg-canvas-wrap").scrollTo({left:0,top:0,behavior:"smooth"});renderGraph();});
-    $("#kg-reset").addEventListener("click",()=>{selectedId="";selectedSkill="";mode="all";zoom=1;routeIds=[];routeTarget="";career.value="current";domain.value="all";target.value="";$("#kg-search").value="";updateModeButtons();renderRoute();renderGraph();renderDetail("");$("#kg-insight-content").textContent="Select a concept to discover its connections.";});
-    $("#kg-canvas").addEventListener("click",e=>{const n=e.target.closest("[data-kg-node]");if(n)selectNode(n.dataset.kgNode);});
-    $("#kg-canvas").addEventListener("keydown",e=>{const n=e.target.closest("[data-kg-node]");if(n&&(e.key==="Enter"||e.key===" ")){e.preventDefault();selectNode(n.dataset.kgNode);}});
+    $("#kg-reset").addEventListener("click",()=>{selectedId="";selectedSkill="";mode="personal";zoom=1;routeIds=[];routeTarget="";career.value="current";domain.value="all";target.value="";$("#kg-search").value="";updateModeButtons();renderRoute();renderGraph();renderPersonalEmptyDetail(personalEvidence());$("#kg-insight-content").textContent="Select a node to inspect your recorded skills.";});
+    $("#kg-canvas").addEventListener("click",e=>{const skill=e.target.closest("[data-kg-personal-skill]"),concept=e.target.closest("[data-kg-personal-concept]"),n=e.target.closest("[data-kg-node]");if(skill){selectedSkill=skill.dataset.kgPersonalSkill;selectedId="";renderPersonalGraph();}else if(concept)selectPersonalConcept(concept.dataset.kgPersonalConcept);else if(n)selectNode(n.dataset.kgNode);});
+    $("#kg-canvas").addEventListener("keydown",e=>{const skill=e.target.closest("[data-kg-personal-skill]"),concept=e.target.closest("[data-kg-personal-concept]"),n=e.target.closest("[data-kg-node]");if((skill||concept||n)&&(e.key==="Enter"||e.key===" ")){e.preventDefault();if(skill){selectedSkill=skill.dataset.kgPersonalSkill;selectedId="";renderPersonalGraph();}else if(concept)selectPersonalConcept(concept.dataset.kgPersonalConcept);else selectNode(n.dataset.kgNode);}});
     $("#kg-detail").addEventListener("click",e=>{
       const open=e.target.closest("[data-kg-open]"),focus=e.target.closest("[data-kg-focus]"),to=e.target.closest("[data-kg-target]");
       if(open)selectNode(open.dataset.kgOpen);
@@ -185,14 +291,13 @@
       if(to){target.value=to.dataset.kgTarget;$("#kg-build-route").click();$("#kg-route-result").scrollIntoView({behavior:"smooth",block:"nearest"});}
     });
     $("#kg-route-result").addEventListener("click",e=>{const b=e.target.closest("[data-kg-route]");if(b)selectNode(b.dataset.kgRoute);});
-    $("#kg-personal-skills").addEventListener("click",e=>{const b=e.target.closest("[data-kg-skill]");if(b)renderSkillDetail(b.dataset.kgSkill);});
     const wrap=$("#kg-canvas-wrap");
     wrap.addEventListener("pointerdown",e=>{if(e.target.closest("[data-kg-node]"))return;drag={x:e.clientX,y:e.clientY,left:wrap.scrollLeft,top:wrap.scrollTop};wrap.classList.add("dragging");});
     window.addEventListener("pointermove",e=>{if(!drag)return;wrap.scrollLeft=drag.left-(e.clientX-drag.x);wrap.scrollTop=drag.top-(e.clientY-drag.y);});
     window.addEventListener("pointerup",()=>{drag=null;wrap.classList.remove("dragging");});
     const view=$("#view-knowledge-graph");
-    if(typeof MutationObserver!=="undefined")new MutationObserver(()=>{if(view.classList.contains("active")){career.value="current";renderGraph();}}).observe(view,{attributes:true,attributeFilter:["class"]});
-    renderRoute();renderGraph();
+    if(typeof MutationObserver!=="undefined")new MutationObserver(()=>{if(view.classList.contains("active")){career.value="current";mode="personal";selectedId="";selectedSkill="";updateModeButtons();renderGraph();}}).observe(view,{attributes:true,attributeFilter:["class"]});
+    renderRoute();updateModeButtons();renderGraph();
   }
   async function start(){
     try{
