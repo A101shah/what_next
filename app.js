@@ -56,7 +56,7 @@ function toast(message) {
 }
 async function loadOptional(url) {
   try {
-    const response = await fetch(url+"?v="+new Date().toISOString().slice(0,10),{cache:"no-cache"});
+    const response = await fetch(url+"?v="+new Date().toISOString().slice(0,10));
     if (!response.ok) return null;
     return await response.json();
   } catch(err) { return null; }
