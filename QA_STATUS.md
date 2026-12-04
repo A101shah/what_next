@@ -33,3 +33,8 @@ The workspace shell is reorganized into Workspace, Discover & Analyze, and Accou
 Accessibility and interaction additions include a skip link, explicit main landmark, labelled navigation, mobile navigation scrim, Escape-to-close behavior, and Ctrl/Cmd+K quick-search focus. Existing product views and learning/model modules remain in place.
 
 Run `node --test tests/test_theme.mjs` for shell/design-system regression checks. Visual browser acceptance, keyboard walkthrough, and mobile device testing remain required before calling the refresh fully production-verified.
+
+
+## Profile-to-graph evidence bridge
+
+Career-topic completions saved in the profile now map through the canonical `topic_concepts` table into the knowledge graph as **self-reported** concepts. They are never upgraded to passed practice checks. Profile saves refresh the graph and intelligence panel in the same browser tab.
