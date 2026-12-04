@@ -27,3 +27,15 @@ test("route mode retains its destination even when every prerequisite is already
 test("graph workspace has responsive styling and focus states",()=>{
  assert.match(css,/\.kg-node:focus-visible/);assert.match(css,/@media\(max-width:480px\)/);assert.match(css,/\.kg-view-switch/);
 });
+
+test("personal Skill Studio inventory is represented in the knowledge graph workspace",()=>{
+ assert.match(html,/id="kg-personal-skills"/);
+ assert.match(html,/Technologies you have declared/);
+ assert.match(js,/profile\)\.technicalSkills/);
+ assert.match(js,/function renderPersonalSkills\(\)/);
+ assert.match(js,/function renderSkillDetail\(name\)/);
+ assert.match(js,/data-kg-skill/);
+ assert.match(js,/skill_taxonomy\.json/);
+ assert.match(js,/sql:\["data"\]/);
+ assert.match(js,/Practice checks passed/);
+});
