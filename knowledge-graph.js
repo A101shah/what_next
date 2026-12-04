@@ -123,6 +123,7 @@
     const headers='<g class="kg-personal-headers"><text x="80" y="30">MY DECLARED TECHNOLOGIES</text><text x="'+offsetX+'" y="30">LEARNING CONCEPTS I HAVE RECORDED</text><line x1="390" y1="48" x2="390" y2="'+(height-30)+'"/></g>';
     $("#kg-canvas").style.width=Math.round(width*zoom)+"px";
     $("#kg-canvas").style.height=Math.round(height*zoom)+"px";
+    $("#kg-zoom-label").textContent=Math.round(zoom*100)+"%";
     if(!skillNodes.length&&!conceptNodes.length){
       $("#kg-canvas").innerHTML=query
         ?'<div class="kg-personal-empty"><span>⌕</span><h3>No matching personal skills found.</h3><p>Try another technology or learning concept. This search only checks entries in your own recorded skill profile.</p></div>'
