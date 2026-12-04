@@ -11,9 +11,13 @@
 
   function read(key){try{const v=JSON.parse(localStorage.getItem(key)||"null");return v&&typeof v==="object"?v:{};}catch(_){return {};}}
   function evidence(){
-    const saved=read(STORAGE);
-    const passed=new Set(Object.entries(saved.assessmentResults||{}).filter(([,v])=>v&&v.passed===true).map(([id])=>id));
-    const declared=new Set((Array.isArray(saved.selfReportedConcepts)?saved.selfReportedConcepts:[]).filter(id=>!passed.has(id)));
+    const saved=read(STORAGE), profile=read(PROFILE);
+    const valid=conceptMap();
+    const passed=new Set(Object.entries(saved.assessmentResults||{}).filter(([id,v])=>valid.has(id)&&v&&v.passed===true).map(([id])=>id));
+    const declared=new Set((Array.isArray(saved.selfReportedConcepts)?saved.selfReportedConcepts:[]).filter(id=>valid.has(id)&&!passed.has(id)));
+    // Legacy profile checkboxes are self-reported learning evidence, never a passed assessment.
+    const completedTopics=new Set(Array.isArray(profile.completed)?profile.completed:[]);
+    (graph.topic_concepts||[]).forEach(link=>{if(completedTopics.has(link.topic_id)&&valid.has(link.concept_id)&&!passed.has(link.concept_id))declared.add(link.concept_id);});
     return {passed,declared,known:new Set([...passed,...declared])};
   }
   const conceptMap=()=>new Map(graph.concepts.map(c=>[c.concept_id,c]));
