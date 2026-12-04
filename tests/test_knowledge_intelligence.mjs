@@ -14,7 +14,7 @@ test("recommendations explain their four transparent scoring dimensions",()=>{
  assert.match(html,/not an ML prediction/);
 });
 test("engine uses canonical graph and local learner evidence",()=>{
- assert.match(js,/data\/learning_v2\/graph\.json/);assert.match(js,/whatnext:learning:evidence:v1/);assert.match(js,/whatnext:profile:v1/);
+ assert.match(js,/data\/learning_v2\/graph\.json/);assert.match(js,/whatnext:learning:evidence:v1/);assert.match(js,/whatnext:profile:v1/);\n assert.match(js,/profile\.completed/);\n assert.match(js,/topic_concepts/);
  assert.match(js,/prerequisite_ids/);assert.match(js,/career_concepts/);
 });
 test("recommendations require all prerequisite concepts to be recorded",()=>{
