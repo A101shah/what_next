@@ -294,6 +294,6 @@
       if(typeof MutationObserver!=="undefined")new MutationObserver(()=>{if(viewNode.classList.contains("active")){resize();refresh(true);}}).observe(viewNode,{attributes:true,attributeFilter:["class"]});
     }catch(err){const mount=$("#skills-graph-detail");if(mount)mount.innerHTML='<p class="quiet-state">Your skill graph could not load: '+esc(err.message)+'</p>';}
   }
-  root.WhatNextSkillGraph={refresh:()=>refresh(true),select,fit:fitView};
+  root.WhatNextSkillGraph={refresh:()=>refresh(false),forceRefresh:()=>refresh(true),select,fit:fitView};
   document.addEventListener("DOMContentLoaded",start);
 })(window);
