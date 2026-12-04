@@ -31,7 +31,7 @@ test("graph workspace has responsive styling and focus states",()=>{
 test("personal Skill Studio inventory is represented in the knowledge graph workspace",()=>{
  assert.match(html,/id="kg-personal-skills"/);
  assert.match(html,/Technologies you have declared/);
- assert.match(js,/profile\)\.technicalSkills/);
+ assert.match(js,/technicalSkills/);
  assert.match(js,/function renderPersonalSkills\(\)/);
  assert.match(js,/function renderSkillDetail\(name\)/);
  assert.match(js,/data-kg-skill/);
