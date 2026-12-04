@@ -1,178 +1,190 @@
-/* WhatNext AI — interactive curriculum knowledge graph.
-   Renders the existing, validated graph locally. No third-party visualization library,
-   tracking, remote calls, or new mastery claims are introduced. */
+/* WhatNext AI — Knowledge Graph 2.0.
+   Interactive curriculum exploration + prerequisite route planning.
+   Uses the canonical human-curated graph and browser-local evidence only. */
 (function (root) {
   "use strict";
-  const $ = (selector) => document.querySelector(selector);
+  const $ = (s) => document.querySelector(s);
   const STORAGE = "whatnext:learning:evidence:v1";
   const PROFILE = "whatnext:profile:v1";
-  const esc = (value) => String(value == null ? "" : value).replace(/[&<>"']/g, ch =>
-    ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-  let graph = null, paths = [], selectedId = "", layout = [], visible = [], scale = 1;
+  const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  let graph=null, paths=[], selectedId="", mode="all", zoom=1, layout=[], visible=[], routeIds=[], routeTarget="", drag=null;
 
-  function readJson(key) {
-    try { const value = JSON.parse(localStorage.getItem(key) || "null"); return value && typeof value === "object" ? value : {}; }
-    catch (_) { return {}; }
+  function read(key){try{const v=JSON.parse(localStorage.getItem(key)||"null");return v&&typeof v==="object"?v:{};}catch(_){return {};}}
+  function evidence(){
+    const saved=read(STORAGE);
+    const passed=new Set(Object.entries(saved.assessmentResults||{}).filter(([,v])=>v&&v.passed===true).map(([id])=>id));
+    const declared=new Set((Array.isArray(saved.selfReportedConcepts)?saved.selfReportedConcepts:[]).filter(id=>!passed.has(id)));
+    return {passed,declared,known:new Set([...passed,...declared])};
   }
-  function profile() { return readJson(PROFILE); }
-  function evidence() {
-    const saved = readJson(STORAGE);
-    const passed = new Set(Object.entries(saved.assessmentResults || {}).filter(([,v]) => v && v.passed === true).map(([id]) => id));
-    const declared = new Set((Array.isArray(saved.selfReportedConcepts) ? saved.selfReportedConcepts : []).filter(id => !passed.has(id)));
-    return { passed, declared };
+  const conceptMap=()=>new Map(graph.concepts.map(c=>[c.concept_id,c]));
+  const careerLabel=id=>paths.find(p=>p.id===id)?.label||id;
+  function careerFromProfile(){const p=read(PROFILE);return String(p.career||paths[0]?.id||"ai");}
+  function scopedIds(career){
+    if(career==="all")return new Set(graph.concepts.map(c=>c.concept_id));
+    const map=conceptMap(), ids=new Set();
+    function add(id){if(ids.has(id)||!map.has(id))return;ids.add(id);(map.get(id).prerequisite_ids||[]).forEach(add);}
+    graph.career_concepts.filter(x=>x.career_id===career).forEach(x=>add(x.concept_id));
+    return ids;
   }
-  function careerId() { return String(profile().career || paths[0]?.id || "ai"); }
-  function careerLabel(id) { return paths.find(p => p.id === id)?.label || id; }
-  function conceptMap() { return new Map(graph.concepts.map(c => [c.concept_id, c])); }
-  function scopedIds(career) {
-    if (career === "all") return new Set(graph.concepts.map(c => c.concept_id));
-    const concepts = conceptMap(), focus = graph.career_concepts.filter(x => x.career_id === career).map(x => x.concept_id);
-    const result = new Set();
-    function add(id) {
-      if (result.has(id)) return;
-      result.add(id);
-      (concepts.get(id)?.prerequisite_ids || []).forEach(add);
-    }
-    focus.forEach(add);
-    return result;
+  function ancestors(id){
+    const map=conceptMap(), out=new Set();
+    function visit(x){(map.get(x)?.prerequisite_ids||[]).forEach(p=>{if(!out.has(p)){out.add(p);visit(p);}});}
+    visit(id);return out;
   }
-  function nodeDepth(concept, map, memo = new Map()) {
-    if (memo.has(concept.concept_id)) return memo.get(concept.concept_id);
-    const depth = concept.prerequisite_ids.length
-      ? 1 + Math.max(...concept.prerequisite_ids.map(id => nodeDepth(map.get(id), map, memo)))
-      : 0;
-    memo.set(concept.concept_id, depth);
-    return depth;
+  function descendants(id){
+    const out=new Set(), queue=[id];
+    while(queue.length){const current=queue.shift();graph.concepts.forEach(c=>{if((c.prerequisite_ids||[]).includes(current)&&!out.has(c.concept_id)){out.add(c.concept_id);queue.push(c.concept_id);}});}
+    return out;
   }
-  function statusOf(id, ev) { return ev.passed.has(id) ? "checked" : ev.declared.has(id) ? "declared" : "untracked"; }
-  function buildLayout(ids) {
-    const map = conceptMap(), memo = new Map(), groups = new Map();
-    ids.forEach(id => {
-      const c = map.get(id), depth = nodeDepth(c, map, memo);
-      if (!groups.has(depth)) groups.set(depth, []);
-      groups.get(depth).push(c);
-    });
-    const maxCount = Math.max(1, ...[...groups.values()].map(items => items.length));
-    const height = Math.max(650, maxCount * 72 + 100), width = Math.max(1100, (Math.max(...groups.keys(), 0) + 1) * 225 + 100);
-    const nodes = [];
-    for (const [depth, items] of groups) {
-      items.sort((a,b) => a.name.localeCompare(b.name));
-      items.forEach((c,i) => nodes.push({...c, x:70 + depth*225, y:50 + (height-100)*(i+1)/(items.length+1)}));
-    }
-    const byId = new Map(nodes.map(n => [n.concept_id,n]));
-    const edges = [];
-    nodes.forEach(n => (n.prerequisite_ids || []).forEach(id => {
-      if (byId.has(id)) edges.push({from:byId.get(id),to:n});
-    }));
+  function depth(id,map,memo=new Map()){
+    if(memo.has(id))return memo.get(id);
+    const c=map.get(id);if(!c)return 0;
+    const d=(c.prerequisite_ids||[]).length?1+Math.max(...c.prerequisite_ids.map(x=>depth(x,map,memo))):0;
+    memo.set(id,d);return d;
+  }
+  function makeRoute(target){
+    const map=conceptMap(), ev=evidence(), required=ancestors(target);required.add(target);
+    return [...required].filter(id=>!ev.known.has(id)).sort((a,b)=>depth(a,map)-depth(b,map)||map.get(a).name.localeCompare(map.get(b).name));
+  }
+  function status(id,ev){return ev.passed.has(id)?"checked":ev.declared.has(id)?"declared":"untracked";}
+  function buildLayout(ids){
+    const map=conceptMap(),memo=new Map(),groups=new Map();
+    ids.forEach(id=>{const d=depth(id,map,memo);if(!groups.has(d))groups.set(d,[]);groups.get(d).push(map.get(id));});
+    const maxCount=Math.max(1,...[...groups.values()].map(x=>x.length));
+    const height=Math.max(650,maxCount*70+120),width=Math.max(1100,(Math.max(0,...groups.keys())+1)*250+130),nodes=[];
+    for(const [d,items] of groups){items.sort((a,b)=>a.name.localeCompare(b.name));items.forEach((c,i)=>nodes.push({...c,x:75+d*250,y:75+(height-150)*(i+1)/(items.length+1)}));}
+    const byId=new Map(nodes.map(n=>[n.concept_id,n]));
+    const edges=[];nodes.forEach(n=>(n.prerequisite_ids||[]).forEach(id=>{if(byId.has(id))edges.push({from:byId.get(id),to:n});}));
     return {nodes,edges,width,height};
   }
-  function renderGraph() {
-    if (!graph) return;
-    const career = $("#kg-career").value;
-    const domain = $("#kg-domain").value;
-    const query = $("#kg-search").value.trim().toLowerCase();
-    const ids = scopedIds(career);
-    const allNodes = buildLayout(ids);
-    const ev = evidence();
-    const matches = new Set(allNodes.nodes.filter(n =>
-      (domain === "all" || n.domain === domain) &&
-      (!query || (n.name + " " + n.description + " " + n.domain).toLowerCase().includes(query))
-    ).map(n => n.concept_id));
-    visible = allNodes.nodes.filter(n => matches.has(n.concept_id));
-    const visibleIds = new Set(visible.map(n => n.concept_id));
-    const edges = allNodes.edges.filter(e => visibleIds.has(e.from.concept_id) && visibleIds.has(e.to.concept_id));
-    layout = allNodes.nodes;
-    const width = allNodes.width, height = allNodes.height;
-    const edgeMarkup = edges.map(e => '<path class="kg-edge" d="M '+(e.from.x+9)+' '+e.from.y+' C '+(e.from.x+95)+' '+e.from.y+', '+(e.to.x-95)+' '+e.to.y+', '+(e.to.x-10)+' '+e.to.y+'" />').join("");
-    const nodesMarkup = visible.map(n => {
-      const status = statusOf(n.concept_id,ev), selected = selectedId === n.concept_id;
-      const faded = selectedId && selectedId !== n.concept_id &&
-        !(n.prerequisite_ids || []).includes(selectedId) &&
-        !((graph.concepts.find(c=>c.concept_id===selectedId)?.prerequisite_ids || []).includes(n.concept_id));
-      return '<g class="kg-node '+esc(n.level)+' '+status+(selected?' selected':'')+(faded?' faded':'')+'" data-kg-node="'+esc(n.concept_id)+'" tabindex="0" role="button" aria-label="'+esc(n.name+', '+n.level+', '+status)+'">'+
-        '<circle class="kg-node-halo" cx="'+n.x+'" cy="'+n.y+'" r="'+(selected?17:13)+'"/>'+
-        '<circle class="kg-node-core" cx="'+n.x+'" cy="'+n.y+'" r="'+(selected?9:7)+'"/>'+
-        '<text x="'+(n.x+19)+'" y="'+(n.y+4)+'">'+esc(n.name.length>25?n.name.slice(0,23)+"…":n.name)+'</text>'+
-        '<title>'+esc(n.name)+' · '+esc(n.domain)+' · '+esc(n.level)+'</title></g>';
+  function currentFocusIds(all){
+    if(mode==="all")return new Set(all.nodes.map(n=>n.concept_id));
+    if(mode==="route")return new Set(routeIds);
+    if(!selectedId)return new Set(all.nodes.map(n=>n.concept_id));
+    const focus=mode==="prerequisites"?ancestors(selectedId):descendants(selectedId);
+    focus.add(selectedId);return focus;
+  }
+  function renderGraph(){
+    if(!graph)return;
+    const career=$("#kg-career").value, domain=$("#kg-domain").value, query=$("#kg-search").value.trim().toLowerCase();
+    const all=buildLayout(scopedIds(career)), ev=evidence(), focus=currentFocusIds(all);
+    const matches=new Set(all.nodes.filter(n=>(domain==="all"||n.domain===domain)&&(!query||(n.name+" "+n.description+" "+n.domain).toLowerCase().includes(query))&&focus.has(n.concept_id)).map(n=>n.concept_id));
+    visible=all.nodes.filter(n=>matches.has(n.concept_id));
+    const visibleIds=new Set(visible.map(n=>n.concept_id));
+    const selectedAnc=selectedId?ancestors(selectedId):new Set(),selectedDesc=selectedId?descendants(selectedId):new Set();
+    const routeSet=new Set(routeIds);
+    const edges=all.edges.filter(e=>visibleIds.has(e.from.concept_id)&&visibleIds.has(e.to.concept_id));
+    const edgeMarkup=edges.map(e=>{
+      const hot=selectedId&&(e.from.concept_id===selectedId||e.to.concept_id===selectedId||selectedAnc.has(e.from.concept_id)&&selectedDesc.has(e.to.concept_id))||routeSet.has(e.from.concept_id)&&routeSet.has(e.to.concept_id);
+      return '<path class="kg-edge'+(hot?' hot':'')+'" d="M '+(e.from.x+10)+' '+e.from.y+' C '+(e.from.x+105)+' '+e.from.y+', '+(e.to.x-105)+' '+e.to.y+', '+(e.to.x-12)+' '+e.to.y+'"/>';
     }).join("");
-    const columnLabels = [...new Set(visible.map(n => n.x))].map((x,i) =>
-      '<text class="kg-column-label" x="'+x+'" y="24">LEVEL '+(i+1)+'</text>'
-    ).join("");
-    $("#kg-canvas").innerHTML = '<svg class="kg-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+width+' '+height+'" width="'+width+'" height="'+height+'" role="img" aria-label="Knowledge graph with prerequisite arrows">'+
-      '<defs><marker id="kg-arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#548d91"/></marker></defs>'+
-      '<g class="kg-columns">'+columnLabels+'</g><g class="kg-edges">'+edgeMarkup+'</g><g class="kg-nodes">'+nodesMarkup+'</g></svg>';
-    const passed = visible.filter(n=>ev.passed.has(n.concept_id)).length;
-    $("#kg-metrics").innerHTML = '<div><strong>'+visible.length+'</strong><span>Concepts in view</span></div><div><strong>'+edges.length+'</strong><span>Visible prerequisite links</span></div><div><strong>'+passed+'</strong><span>Practice checks passed</span></div>';
-    if (selectedId && visibleIds.has(selectedId)) renderDetail(selectedId);
-    else if (selectedId && !visibleIds.has(selectedId)) { selectedId=""; renderDetail(""); }
+    const nodesMarkup=visible.map(n=>{
+      const st=status(n.concept_id,ev),sel=selectedId===n.concept_id, onRoute=routeSet.has(n.concept_id);
+      const related=sel||selectedAnc.has(n.concept_id)||selectedDesc.has(n.concept_id)||onRoute;
+      const faded=selectedId&&!related;
+      const label=n.name.length>28?n.name.slice(0,26)+"…":n.name;
+      return '<g class="kg-node '+esc(n.level)+' '+st+(sel?' selected':'')+(faded?' faded':'')+(onRoute?' on-route':'')+'" data-kg-node="'+esc(n.concept_id)+'" tabindex="0" role="button" aria-label="'+esc(n.name+', '+n.level+', '+st)+'">'+
+        '<circle class="kg-node-halo" cx="'+n.x+'" cy="'+n.y+'" r="'+(sel?19:15)+'"/><circle class="kg-node-core" cx="'+n.x+'" cy="'+n.y+'" r="'+(sel?9:7)+'"/>'+
+        (onRoute?'<circle class="kg-route-ring" cx="'+n.x+'" cy="'+n.y+'" r="23"/>':"")+
+        '<text x="'+(n.x+22)+'" y="'+(n.y+4)+'">'+esc(label)+'</text><title>'+esc(n.name)+' · '+esc(n.domain)+' · '+esc(n.level)+'</title></g>';
+    }).join("");
+    const columns=[...new Set(visible.map(n=>n.x))].map((x,i)=>'<text class="kg-column-label" x="'+x+'" y="27">PREREQUISITE LEVEL '+(i+1)+'</text>').join("");
+    const w=Math.round(all.width*zoom),h=Math.round(all.height*zoom);
+    $("#kg-canvas").style.width=w+"px";$("#kg-canvas").style.height=h+"px";
+    $("#kg-canvas").innerHTML='<svg class="kg-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+all.width+' '+all.height+'" width="'+w+'" height="'+h+'" role="img" aria-label="Interactive prerequisite knowledge graph"><defs><marker id="kg-arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#568f96"/></marker></defs><g class="kg-columns">'+columns+'</g><g class="kg-edges">'+edgeMarkup+'</g><g class="kg-nodes">'+nodesMarkup+'</g></svg>';
+    $("#kg-zoom-label").textContent=Math.round(zoom*100)+"%";
+    const known=visible.filter(n=>ev.known.has(n.concept_id)).length,passed=visible.filter(n=>ev.passed.has(n.concept_id)).length;
+    $("#kg-metrics").innerHTML='<div><strong>'+graph.concepts.length+'</strong><span>Concept universe</span></div><div><strong>'+graph.prerequisites.length+'</strong><span>Curated connections</span></div><div><strong>'+passed+'</strong><span>Practice checks</span></div><div><strong>'+Math.max(0,visible.length-known)+'</strong><span>Unrecorded in view</span></div>';
+    $("#kg-visible-count").textContent=visible.length+" concepts · "+edges.length+" visible connections";
+    if(selectedId&&visibleIds.has(selectedId))renderDetail(selectedId);
+    else if(selectedId&&mode!=="prerequisites"&&mode!=="unlocks"&&mode!=="route"){selectedId="";renderDetail("");}
   }
-  function renderDetail(id) {
-    const mount = $("#kg-detail");
-    if (!id) {
-      mount.innerHTML = '<div class="kg-detail-empty"><span class="kg-detail-symbol">◎</span><h3>Select a concept</h3><p>Choose a node in the graph to reveal its connections and learning context.</p></div>';
-      return;
-    }
-    const map = conceptMap(), c = map.get(id), ev = evidence();
-    if (!c) return;
-    const prerequisites = (c.prerequisite_ids || []).map(x=>map.get(x)).filter(Boolean);
-    const unlocks = graph.concepts.filter(x=>(x.prerequisite_ids || []).includes(id));
-    const careerIds = [...new Set(graph.career_concepts.filter(x=>x.concept_id===id).map(x=>x.career_id))];
-    const topicIds = new Set(graph.topic_concepts.filter(x=>x.concept_id===id).map(x=>x.topic_id));
-    const resources = [];
-    paths.forEach(p=>p.topics.forEach(t=>{if(topicIds.has(t.id) && t.resource && /^https:\/\//i.test(t.resource))resources.push(t);}));
-    const status = statusOf(id,ev);
-    const statusText = status==="checked" ? "Practice check passed" : status==="declared" ? "Self-reported · not assessed" : "Not yet recorded";
-    mount.innerHTML = '<div class="kg-detail-top"><div><span class="card-kicker">CONCEPT EXPLORER</span><h3>'+esc(c.name)+'</h3><p>'+esc(c.description || "A concept in the WhatNext curriculum.")+'</p></div><span class="kg-status '+status+'">'+esc(statusText)+'</span></div>'+
-      '<div class="kg-detail-tags"><span>'+esc(c.domain)+'</span><span>'+esc(c.level)+'</span><span>'+careerIds.length+' career path'+(careerIds.length===1?'':'s')+'</span></div>'+
-      '<div class="kg-detail-section"><h4>Recommended prerequisites <small>'+prerequisites.length+'</small></h4>'+
-      (prerequisites.length?'<div class="kg-chip-list">'+prerequisites.map(x=>'<button type="button" data-kg-open="'+esc(x.concept_id)+'">'+esc(x.name)+' ↗</button>').join("")+'</div>':'<p class="kg-muted">No prerequisite is proposed for this foundation concept.</p>')+'</div>'+
-      '<div class="kg-detail-section"><h4>Concepts this can unlock <small>'+unlocks.length+'</small></h4>'+
-      (unlocks.length?'<div class="kg-chip-list">'+unlocks.map(x=>'<button type="button" data-kg-open="'+esc(x.concept_id)+'">'+esc(x.name)+' ↗</button>').join("")+'</div>':'<p class="kg-muted">No downstream concepts are currently linked.</p>')+'</div>'+
-      '<div class="kg-detail-section"><h4>Associated career paths</h4><div class="kg-chip-list">'+(careerIds.length?careerIds.map(x=>'<span>'+esc(careerLabel(x))+'</span>').join(""):'<span>Shared prerequisite foundation</span>')+'</div></div>'+
-      '<div class="kg-detail-section"><h4>Suggested demonstration</h4><p>'+esc(c.demonstration_task || "Explore this concept with a practical exercise.")+'</p></div>'+
-      '<div class="kg-detail-section"><h4>Learning resources</h4>'+(resources.length?resources.slice(0,4).map(t=>'<a href="'+esc(t.resource)+'" target="_blank" rel="noopener noreferrer">'+esc(t.title)+' ↗</a>').join(""):'<p class="kg-muted">No mapped resource is currently attached to this concept.</p>')+'</div>'+
-      '<p class="kg-detail-note">Curriculum provenance: human-curated. Progress signals are stored locally in this browser. A practice check is a small knowledge signal, not verified mastery.</p>';
+  function renderRoute(){
+    const mount=$("#kg-route-result"),map=conceptMap(),ev=evidence();
+    if(!routeTarget){mount.innerHTML='<div class="kg-route-empty">Choose a target concept to generate a prerequisite-aware learning route.</div>';return;}
+    const target=map.get(routeTarget),full=[...ancestors(routeTarget),routeTarget],known=full.filter(id=>ev.known.has(id)).length;
+    if(!routeIds.length){mount.innerHTML='<div class="kg-route-success"><strong>You're already there.</strong><span>All concepts in this recommended prerequisite chain have a recorded learning signal for <b>'+esc(target.name)+'</b>. This is not a mastery certification.</span></div>';return;}
+    mount.innerHTML='<div class="kg-route-summary"><div><strong>'+routeIds.length+'</strong><span>concepts to explore</span></div><div><strong>'+known+'/'+full.length+'</strong><span>already recorded</span></div><div><strong>'+esc(target.name)+'</strong><span>your destination</span></div></div><div class="kg-route-list">'+routeIds.map((id,i)=>{const c=map.get(id),st=status(id,ev);return '<button type="button" class="kg-route-step '+st+'" data-kg-route="'+esc(id)+'"><span class="kg-route-number">'+(i+1)+'</span><span class="kg-route-step-copy"><b>'+esc(c.name)+'</b><small>'+esc(c.domain)+' · '+esc(c.level)+'</small></span><span class="kg-route-state">'+(st==="checked"?"✓":st==="declared"?"~":"↗")+'</span></button>';}).join("")+'</div><p class="kg-route-footnote">Order follows the curated prerequisite depth. Self-reported concepts are treated as known for route planning but remain unassessed.</p>';
   }
-  function selectNode(id) {
-    if (!conceptMap().has(id)) return;
-    if (!visible.some(n => n.concept_id === id)) {
-      $("#kg-career").value = "all";
-      $("#kg-domain").value = "all";
-      $("#kg-search").value = "";
-    }
-    selectedId=id; renderGraph(); renderDetail(id);
-    const detail=$("#kg-detail"); detail.scrollIntoView({behavior:"smooth",block:"nearest"});
+  function renderDetail(id){
+    const mount=$("#kg-detail");if(!id){mount.innerHTML='<div class="kg-detail-empty"><span class="kg-detail-symbol">◎</span><h3>Select a concept</h3><p>Inspect its foundations, unlocks, career connections and suggested practical work.</p></div>';return;}
+    const map=conceptMap(),c=map.get(id),ev=evidence();if(!c)return;
+    const pre=(c.prerequisite_ids||[]).map(x=>map.get(x)).filter(Boolean),next=graph.concepts.filter(x=>(x.prerequisite_ids||[]).includes(id));
+    const careers=[...new Set(graph.career_concepts.filter(x=>x.concept_id===id).map(x=>x.career_id))];
+    const topicIds=new Set(graph.topic_concepts.filter(x=>x.concept_id===id).map(x=>x.topic_id)),resources=[];
+    paths.forEach(p=>p.topics.forEach(t=>{if(topicIds.has(t.id)&&t.resource&&/^https:\/\//i.test(t.resource))resources.push(t);}));
+    const st=status(id,ev),stText=st==="checked"?"Practice check passed":st==="declared"?"Self-reported · not assessed":"Not yet recorded";
+    const fullAnc=ancestors(id), knownAnc=[...fullAnc].filter(x=>ev.known.has(x)).length;
+    mount.innerHTML='<div class="kg-detail-top"><div><span class="card-kicker">CONCEPT INTELLIGENCE</span><h3>'+esc(c.name)+'</h3><p>'+esc(c.description||"A concept in the WhatNext curriculum.")+'</p></div><span class="kg-status '+st+'">'+esc(stText)+'</span></div>'+
+      '<div class="kg-detail-tags"><span>'+esc(c.domain)+'</span><span>'+esc(c.level)+'</span><span>'+careers.length+' career paths</span></div>'+
+      '<div class="kg-detail-actions"><button type="button" data-kg-focus="prerequisites">Explore foundations</button><button type="button" data-kg-focus="unlocks">See what it unlocks</button><button type="button" data-kg-target="'+esc(id)+'">Build route to this</button></div>'+
+      '<div class="kg-detail-progress"><div><span>Recorded foundations</span><b>'+knownAnc+'/'+fullAnc.size+'</b></div><div class="kg-progress-track"><i style="width:'+(fullAnc.size?knownAnc/fullAnc.size*100:100)+'%"></i></div></div>'+
+      '<div class="kg-detail-section"><h4>Recommended foundations <small>'+pre.length+'</small></h4>'+(pre.length?'<div class="kg-chip-list">'+pre.map(x=>'<button type="button" data-kg-open="'+esc(x.concept_id)+'">'+esc(x.name)+' ↗</button>').join("")+'</div>':'<p class="kg-muted">This is a foundation concept in the current graph.</p>')+'</div>'+
+      '<div class="kg-detail-section"><h4>What this can unlock <small>'+next.length+'</small></h4>'+(next.length?'<div class="kg-chip-list">'+next.map(x=>'<button type="button" data-kg-open="'+esc(x.concept_id)+'">'+esc(x.name)+' ↗</button>').join("")+'</div>':'<p class="kg-muted">No downstream concepts are currently mapped.</p>')+'</div>'+
+      '<div class="kg-detail-section"><h4>Career connections</h4><div class="kg-chip-list">'+(careers.length?careers.map(x=>'<span>'+esc(careerLabel(x))+'</span>').join(""):'<span>Shared foundation</span>')+'</div></div>'+
+      '<div class="kg-detail-section"><h4>Try demonstrating it</h4><p>'+esc(c.demonstration_task||"Explore this concept with a practical exercise.")+'</p></div>'+
+      '<div class="kg-detail-section"><h4>Mapped learning resources</h4>'+(resources.length?resources.slice(0,5).map(t=>'<a href="'+esc(t.resource)+'" target="_blank" rel="noopener noreferrer">'+esc(t.title)+' ↗</a>').join(""):'<p class="kg-muted">No mapped resource is attached yet.</p>')+'</div>'+
+      '<p class="kg-detail-note">Relationships are editorial curriculum suggestions. A local practice-check signal is not proof of professional proficiency.</p>';
+    const shared=careers.length>1?c.name+" appears in "+careers.length+" career pathways, making it a shared foundation.":c.name+" currently maps to "+(careers[0]?careerLabel(careers[0]):"the shared curriculum")+".";
+    const insight=$("#kg-insight-content");insight.innerHTML='<div class="kg-insight-stat"><b>'+fullAnc.size+'</b><span>transitive prerequisite concepts</span></div><p>'+esc(shared)+'</p><p>'+next.length+' directly connected concepts build on this topic.</p>';
   }
-  function initControls() {
-    const career=$("#kg-career"), domain=$("#kg-domain");
-    career.innerHTML='<option value="current">My current destination</option><option value="all">All career paths</option>'+
-      paths.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.label)+'</option>').join("");
-    domain.innerHTML='<option value="all">All domains</option>'+
-      [...new Set(graph.concepts.map(c=>c.domain))].sort().map(d=>'<option value="'+esc(d)+'">'+esc(d.replace(/-/g," "))+'</option>').join("");
+  function selectNode(id){
+    if(!conceptMap().has(id))return;
+    $("#kg-career").value="all";$("#kg-domain").value="all";$("#kg-search").value="";
+    selectedId=id;mode="all";updateModeButtons();renderGraph();renderDetail(id);
+    const node=$("#kg-canvas").querySelector('[data-kg-node="'+CSS.escape(id)+'"]');
+    if(node){const wrap=$("#kg-canvas-wrap");wrap.scrollTo({left:Math.max(0,node.getBBox().x*zoom-wrap.clientWidth/2),top:Math.max(0,node.getBBox().y*zoom-wrap.clientHeight/2),behavior:"smooth"});}
+  }
+  function updateModeButtons(){document.querySelectorAll("[data-kg-mode]").forEach(b=>{const active=b.dataset.kgMode===mode;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active));});}
+  function setZoom(value,center){
+    const wrap=$("#kg-canvas-wrap"),old=zoom;zoom=Math.max(.45,Math.min(1.5,value));
+    const cx=wrap.scrollLeft+wrap.clientWidth/2,cy=wrap.scrollTop+wrap.clientHeight/2;
+    renderGraph();
+    if(center)wrap.scrollTo({left:cx*zoom/old-wrap.clientWidth/2,top:cy*zoom/old-wrap.clientHeight/2});
+  }
+  function init(){
+    const career=$("#kg-career"),domain=$("#kg-domain"),target=$("#kg-target");
+    career.innerHTML='<option value="current">My current destination</option><option value="all">All career paths</option>'+paths.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.label)+'</option>').join("");
+    domain.innerHTML='<option value="all">All domains</option>'+[...new Set(graph.concepts.map(c=>c.domain))].sort().map(d=>'<option value="'+esc(d)+'">'+esc(d.replace(/-/g," "))+'</option>').join("");
+    target.innerHTML='<option value="">Choose a concept to unlock…</option>'+graph.concepts.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(c=>'<option value="'+esc(c.concept_id)+'">'+esc(c.name)+' · '+esc(c.domain)+'</option>').join("");
     career.value="current";
-    career.addEventListener("change",()=>{selectedId="";renderGraph();});
-    domain.addEventListener("change",renderGraph);
-    $("#kg-search").addEventListener("input",renderGraph);
-    $("#kg-fit").addEventListener("click",()=>{$("#kg-canvas-wrap").scrollTo({left:0,top:0,behavior:"smooth"});});
-    $("#kg-reset").addEventListener("click",()=>{selectedId="";domain.value="all";$("#kg-search").value="";renderGraph();renderDetail("");});
-    $("#kg-canvas").addEventListener("click",e=>{const node=e.target.closest("[data-kg-node]");if(node)selectNode(node.dataset.kgNode);});
-    $("#kg-canvas").addEventListener("keydown",e=>{const node=e.target.closest("[data-kg-node]");if(node&&(e.key==="Enter"||e.key===" ")){e.preventDefault();selectNode(node.dataset.kgNode);}});
-    $("#kg-detail").addEventListener("click",e=>{const node=e.target.closest("[data-kg-open]");if(node)selectNode(node.dataset.kgOpen);});
+    career.addEventListener("change",()=>{selectedId="";renderGraph();renderDetail("");});
+    domain.addEventListener("change",renderGraph);$("#kg-search").addEventListener("input",renderGraph);
+    $("#kg-build-route").addEventListener("click",()=>{
+      const id=target.value;if(!id)return;
+      routeTarget=id;routeIds=makeRoute(id);selectedId=id;mode="route";
+      career.value="all";domain.value="all";$("#kg-search").value="";
+      updateModeButtons();renderRoute();renderGraph();renderDetail(id);
+    });
+    document.querySelectorAll("[data-kg-mode]").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.kgMode;updateModeButtons();renderGraph();}));
+    $("#kg-zoom-in").addEventListener("click",()=>setZoom(zoom+.15,true));
+    $("#kg-zoom-out").addEventListener("click",()=>setZoom(zoom-.15,true));
+    $("#kg-fit").addEventListener("click",()=>{zoom=Math.max(.45,Math.min(1,($("#kg-canvas-wrap").clientWidth-35)/Math.max(1100,layout.reduce((m,n)=>Math.max(m,n.x),0)+300)));$("#kg-canvas-wrap").scrollTo({left:0,top:0,behavior:"smooth"});renderGraph();});
+    $("#kg-reset").addEventListener("click",()=>{selectedId="";mode="all";zoom=1;routeIds=[];routeTarget="";career.value="current";domain.value="all";target.value="";$("#kg-search").value="";updateModeButtons();renderRoute();renderGraph();renderDetail("");$("#kg-insight-content").textContent="Select a concept to discover its connections.";});
+    $("#kg-canvas").addEventListener("click",e=>{const n=e.target.closest("[data-kg-node]");if(n)selectNode(n.dataset.kgNode);});
+    $("#kg-canvas").addEventListener("keydown",e=>{const n=e.target.closest("[data-kg-node]");if(n&&(e.key==="Enter"||e.key===" ")){e.preventDefault();selectNode(n.dataset.kgNode);}});
+    $("#kg-detail").addEventListener("click",e=>{
+      const open=e.target.closest("[data-kg-open]"),focus=e.target.closest("[data-kg-focus]"),to=e.target.closest("[data-kg-target]");
+      if(open)selectNode(open.dataset.kgOpen);
+      if(focus){mode=focus.dataset.kgFocus;updateModeButtons();renderGraph();}
+      if(to){target.value=to.dataset.kgTarget;$("#kg-build-route").click();$("#kg-route-result").scrollIntoView({behavior:"smooth",block:"nearest"});}
+    });
+    $("#kg-route-result").addEventListener("click",e=>{const b=e.target.closest("[data-kg-route]");if(b)selectNode(b.dataset.kgRoute);});
+    const wrap=$("#kg-canvas-wrap");
+    wrap.addEventListener("pointerdown",e=>{if(e.target.closest("[data-kg-node]"))return;drag={x:e.clientX,y:e.clientY,left:wrap.scrollLeft,top:wrap.scrollTop};wrap.classList.add("dragging");});
+    window.addEventListener("pointermove",e=>{if(!drag)return;wrap.scrollLeft=drag.left-(e.clientX-drag.x);wrap.scrollTop=drag.top-(e.clientY-drag.y);});
+    window.addEventListener("pointerup",()=>{drag=null;wrap.classList.remove("dragging");});
     const view=$("#view-knowledge-graph");
-    if (view && typeof MutationObserver!=="undefined") new MutationObserver(()=>{if(view.classList.contains("active")){career.value="current";renderGraph();}}).observe(view,{attributes:true,attributeFilter:["class"]});
+    if(typeof MutationObserver!=="undefined")new MutationObserver(()=>{if(view.classList.contains("active")){career.value="current";renderGraph();}}).observe(view,{attributes:true,attributeFilter:["class"]});
+    renderRoute();renderGraph();
   }
-  async function init() {
-    try {
-      const [g,p]=await Promise.all([
-        fetch("data/learning_v2/graph.json").then(r=>{if(!r.ok)throw Error("Graph data unavailable");return r.json();}),
-        fetch("data/paths.json").then(r=>{if(!r.ok)throw Error("Career paths unavailable");return r.json();})
-      ]);
-      if(!Array.isArray(g.concepts)||!Array.isArray(g.prerequisites)||!Array.isArray(g.career_concepts)||!Array.isArray(p))throw Error("The graph data has an unexpected structure.");
-      graph=g;paths=p;initControls();renderGraph();
-    } catch(e) {
-      $("#kg-canvas").innerHTML='<p class="quiet-state">The knowledge graph could not be loaded: '+esc(e.message)+'</p>';
-    }
+  async function start(){
+    try{
+      const [g,p]=await Promise.all([fetch("data/learning_v2/graph.json").then(r=>{if(!r.ok)throw Error("Graph data unavailable");return r.json();}),fetch("data/paths.json").then(r=>{if(!r.ok)throw Error("Career pathways unavailable");return r.json();})]);
+      if(!Array.isArray(g.concepts)||!Array.isArray(g.prerequisites)||!Array.isArray(g.career_concepts)||!Array.isArray(p))throw Error("Unexpected graph data structure.");
+      graph=g;paths=p;init();
+    }catch(e){$("#kg-canvas").innerHTML='<p class="quiet-state">The knowledge graph could not load: '+esc(e.message)+'</p>';}
   }
-  root.WhatNextKnowledgeGraph={refresh:renderGraph,select:selectNode};
-  document.addEventListener("DOMContentLoaded",init);
+  root.WhatNextKnowledgeGraph={refresh:renderGraph,select:selectNode,buildRoute:id=>{if(conceptMap().has(id)){routeTarget=id;routeIds=makeRoute(id);renderRoute();}}};
+  document.addEventListener("DOMContentLoaded",start);
 })(window);
