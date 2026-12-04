@@ -13,6 +13,7 @@
   <script src="learning.js" defer></script>
   <script src="assessment-ui.js" defer></script>
   <script src="knowledge-graph.js" defer></script>
+  <script src="knowledge-intelligence.js" defer></script>
   <script src="research-evidence.js" defer></script>
   <script src="deployment-diagnostics.js" defer></script>
   <script src="app.js" defer></script>
@@ -139,6 +140,18 @@
     <aside class="panel kg-insight-card" id="kg-insight"><span class="kg-step">03 / GRAPH INTELLIGENCE</span><h3>Patterns in your learning map</h3><p>As you explore, WhatNext surfaces useful relationships from the curated curriculum graph.</p><div class="kg-insight-content" id="kg-insight-content">Select a concept to discover its connections.</div></aside>
   </div>
   <p class="kg-provenance">The graph uses human-curated curriculum relationships. “Recommended prerequisite” means a suggested learning order, not a universal requirement. Passed practice checks and self-reported knowledge are separate signals—not certifications or proof of mastery. Your evidence stays in this browser.</p>
+  <article class="panel ki-engine" id="kg-intelligence-engine">
+    <div class="ki-heading">
+      <div><span class="kg-step">04 / PERSONALIZED KNOWLEDGE INTELLIGENCE</span><h3>Your next move, reasoned out.</h3><p>WhatNext combines your chosen career, recorded learning evidence, prerequisite readiness and the skills each concept can unlock.</p></div>
+      <span class="ki-engine-pill">EXPLAINABLE · LOCAL</span>
+    </div>
+    <div class="ki-overview" id="ki-overview" aria-live="polite"><div><strong>—</strong><span>Known concepts</span></div><div><strong>—</strong><span>Career concepts left</span></div><div><strong>—</strong><span>Ready to learn</span></div><div><strong>—</strong><span>Currently blocked</span></div></div>
+    <div class="ki-content-grid">
+      <div class="ki-recommendations"><div class="ki-section-title"><div><h4>Recommended next concepts</h4><p>Ranked by transparent curriculum signals—not an ML prediction.</p></div><span id="ki-ranking-label">Your pathway</span></div><div id="ki-candidates" class="ki-candidate-list"><p class="quiet-state">Building your personalized learning intelligence…</p></div></div>
+      <aside class="ki-explain-panel" id="ki-explain"><span class="kg-step">WHY THIS ORDER?</span><h4>Understand the recommendation</h4><p>Select a recommendation to inspect its score components, prerequisites and downstream impact.</p><div class="ki-score-legend"><span><i></i> Career alignment</span><span><i></i> Unlock potential</span><span><i></i> Interest alignment</span><span><i></i> Foundation readiness</span></div></aside>
+    </div>
+    <div class="ki-footnote">Signals are editorial prioritization aids. Career links and prerequisites come from the curated curriculum; interest matching uses your locally saved profile. A passed short check or self-report is not proof of mastery. No learner data is uploaded.</div>
+  </article>
 </section>
       <section class="view" id="view-assessment">
         <div class="eyebrow">PERSONALIZE YOUR NEXT STEP <span class="eyebrow-line"></span></div>
