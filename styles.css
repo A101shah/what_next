@@ -620,3 +620,5 @@ input::placeholder,textarea::placeholder{color:#70829c}input:focus,select:focus,
 button,a,input,select,textarea{ -webkit-tap-highlight-color:transparent}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #82baff;outline-offset:3px}
 @media(max-width:760px){.learning-home,.real-data-home,.evidence-home,.skill-home,.roadmap-tool-brief,.deployment-check-panel,.research-downloads{align-items:flex-start;flex-direction:column}.learning-home>button,.real-data-home>button,.evidence-home>button,.skill-home>button{align-self:flex-start}.research-grid{grid-template-columns:1fr}.nn-layout{grid-template-columns:1fr}}
+
+@media(max-width:950px){.live-tag{display:none}.quick-search{min-width:220px;width:min(34vw,300px)}}
