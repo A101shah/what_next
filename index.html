@@ -13,6 +13,7 @@
   <script src="neural.js" defer></script>
   <script src="search.js" defer></script>
   <script src="skills.js" defer></script>
+  <script src="skills-graph.js" defer></script>
   <script src="learning.js" defer></script>
   <script src="assessment-ui.js" defer></script>
   <script src="knowledge-graph.js" defer></script>
@@ -205,6 +206,27 @@
         <div class="eyebrow">FROM CAREER GOALS TO SPECIFIC TOOLS <span class="eyebrow-line"></span></div>
         <div class="heading-row"><div><h1>Build your skill stack<span class="accent">.</span></h1><p class="lead">Move beyond broad terms like “programming” and discover real named technologies connected to occupations.</p></div><span class="outlined-tag">O*NET · VERIFIED WORKPLACE EXAMPLES</span></div>
         <div class="info-banner"><span>✦</span><p>Skill categories follow a technical skill format. Technologies are drawn from O*NET occupation-level software examples, <strong>not from identifiable people or individual survey responses</strong>. A technology appearing for a job does not mean every worker must know it. Your own selected skills are self-reported.</p></div>
+        <article class="panel skills-graph-panel" aria-labelledby="skills-graph-title">
+          <div class="skills-graph-heading">
+            <div><span class="card-kicker">YOUR PERSONAL KNOWLEDGE NETWORK</span><h2 id="skills-graph-title">Skills graph<span class="accent">.</span></h2><p>Explore your technology stack as a connected network. Clusters show skill families; learning nodes appear only when you have recorded evidence.</p></div>
+            <span class="skills-graph-live"><i></i> PERSONAL · LOCAL ONLY</span>
+          </div>
+          <div class="skills-graph-toolbar">
+            <label class="skills-graph-search"><span aria-hidden="true">⌕</span><input id="skills-graph-search" type="search" placeholder="Find a skill or learning concept…" maxlength="90" autocomplete="off" aria-label="Search your personal skill graph"></label>
+            <label class="skills-graph-view-label"><span>SHOW</span><select id="skills-graph-view"><option value="all">Everything</option><option value="skills">Technologies only</option><option value="learning">Recorded learning</option></select></label>
+            <div class="skills-graph-actions"><button type="button" id="skills-graph-zoom-out" aria-label="Zoom out">−</button><button type="button" id="skills-graph-zoom-in" aria-label="Zoom in">+</button><button type="button" id="skills-graph-fit">Fit</button><button type="button" id="skills-graph-reset">Reset</button></div>
+          </div>
+          <div class="skills-graph-layout">
+            <div class="skills-graph-stage">
+              <canvas id="skills-graph-canvas" aria-label="Interactive graph of your declared technologies and recorded learning concepts. Drag nodes to rearrange, drag empty space to pan, and use the scroll wheel to zoom." role="img"></canvas>
+              <div class="skills-graph-empty" id="skills-graph-empty" hidden><span>◎</span><h3>Your graph starts with your skills.</h3><p>Add technologies you have actually used from the catalogue below. Your personal graph will grow as you record learning evidence.</p></div>
+            </div>
+            <aside class="skills-graph-detail" id="skills-graph-detail" aria-live="polite"><div class="skills-graph-detail-empty"><span>◎</span><h3>Select a node</h3><p>Click a technology, category cluster or recorded learning concept to inspect its connections.</p></div></aside>
+          </div>
+          <div class="skills-graph-footer"><span id="skills-graph-count">Building your personal network…</span><div class="skills-graph-legend"><span><i class="sg-dot sg-group"></i> Skill family</span><span><i class="sg-dot sg-skill"></i> Your technology</span><span><i class="sg-dot sg-learning"></i> Recorded learning</span><span><i class="sg-line"></i> Mapped connection</span></div></div>
+          <div class="sr-only" id="skills-graph-accessible" aria-label="Accessible list of graph nodes"></div>
+          <p class="skills-graph-note">Inspired by Obsidian’s graph view. This graph uses your saved skills and learning evidence; it does not turn a declared tool into an assumed proficiency or a job requirement.</p>
+        </article>
         <div id="skills-summary" class="skills-summary">Loading full O*NET software skill index...</div>
         <div class="skills-grid">
           <article class="panel skills-explorer">
