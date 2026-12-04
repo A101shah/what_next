@@ -203,3 +203,8 @@ Run only the needed update scripts, inspect their results and commit the **appro
 ## Limitations
 
 This research app is not a professional suitability exam or a verified career decision authority. Its survey cross-sections do not establish what causes professional success, personal traits or individual job seniority. O*NET occupation skill-importance values are distinct from an individual student's skills. Neural scores and raw survey-use bands must not be used to rank people, screen candidates, or imply guaranteed employment.
+
+
+## Product quality gates
+
+Every push to `main` and every pull request runs the Node.js regression suite, JavaScript syntax checks, and Python unit tests through GitHub Actions. The workspace also includes keyboard-first quick search (`Ctrl/Cmd + K`) and a responsive navigation drawer.
