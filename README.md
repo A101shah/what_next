@@ -26,6 +26,24 @@ node --test tests/test_learning_graph.mjs tests/test_assessment.mjs
 The OECD-trained neural network predicts broad occupation families, **not** what lesson a student should study next. The new recommender is transparently rule-based; no neural recommendation accuracy is claimed.
 
 
+## New: interactive curriculum knowledge graph
+
+The **Knowledge graph** workspace visualizes the existing V2 curriculum graph directly in the static app. It is an exploration layer over the same canonical graph used by the prerequisite recommender—not a separate model or a claim of measured skill relationships.
+
+- Displays concepts in prerequisite-depth columns, with directed arrows from recommended prerequisites to the concepts they support.
+- Scopes the graph to the selected career and its transitive prerequisite foundations, or expands to all six career pathways.
+- Filters by concept domain and text search; selecting a node opens its prerequisites, downstream concepts, career associations, suggested demonstration task, and mapped learning resources.
+- Uses the existing browser-local evidence store to distinguish passed practice checks from self-reported concepts. It does not write or upload learning progress.
+- Uses native SVG and CSS with no visualization dependency, external graph service, API key, backend, or new data collection.
+
+The graph is editorial and human-curated: prerequisite links mean **recommended before**, not universally required. The existing graph builder and validator remain the source of truth.
+
+**Check locally:**
+```bash
+node --check knowledge-graph.js
+node --test tests/test_knowledge_graph_ui.mjs tests/test_learning_graph.mjs
+```
+
 ## Public educational data research (separate from live learning)
 
 WhatNext keeps non-identifying EdNet English response preview aggregates, original source references, and optional offline EdNet/ASSISTments data import utilities. No individual student interaction records or student-level model weights are published. The 100-answer English preview is not technical learning evidence or neural next-topic training data. See [research source documentation](data/real_learning/README.md).
