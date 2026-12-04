@@ -29,7 +29,7 @@ test("graph workspace has responsive styling and focus states",()=>{
 });
 
 test("My achieved skills is the default graph, not a career destination graph",()=>{
- assert.match(html,/data-kg-mode="personal"[^>]*>My achieved skills/);
+ assert.match(html,/data-kg-mode="personal"[^>]*>My skill map/);
  assert.match(html,/data-kg-mode="all"[^>]*>Career destination/);
  assert.match(html,/id="kg-planner"/);
  assert.match(js,/mode="personal"/);
