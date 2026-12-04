@@ -10,7 +10,8 @@ test("Knowledge Graph Intelligence Engine is loaded in the graph workspace",()=>
  assert.match(html,/src="knowledge-intelligence\.js"/);assert.match(html,/id="kg-intelligence-engine"/);
 });
 test("recommendations explain their four transparent scoring dimensions",()=>{
- for(const term of ["career","unlock","interest","readiness","normalized editorial priority","not an ML prediction"])assert.ok(js.toLowerCase().includes(term.toLowerCase()));
+ for(const term of ["career","unlock","interest","readiness","normalized editorial priority"])assert.ok(js.toLowerCase().includes(term.toLowerCase()));
+ assert.match(html,/not an ML prediction/);
 });
 test("engine uses canonical graph and local learner evidence",()=>{
  assert.match(js,/data\/learning_v2\/graph\.json/);assert.match(js,/whatnext:learning:evidence:v1/);assert.match(js,/whatnext:profile:v1/);
