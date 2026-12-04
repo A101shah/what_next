@@ -4,9 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="WhatNext AI — Know what to learn next. A personal knowledge GPS for students.">
-  <meta name="theme-color" content="#061820">
-  <title>WhatNext AI — Your Knowledge GPS</title>
-  <link rel="stylesheet" href="styles.css?v=knowledge-intelligence-3">
+  <meta name="theme-color" content="#080D18">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:title" content="WhatNext — Your learning, with direction">
+  <meta property="og:description" content="A personal learning workspace that connects career goals, skills, evidence and the next step.">
+  <title>WhatNext — Your learning, with direction</title>
+  <link rel="stylesheet" href="styles.css?v=executive-20261204">
   <script src="neural.js" defer></script>
   <script src="search.js" defer></script>
   <script src="skills.js" defer></script>
@@ -16,35 +19,41 @@
   <script src="knowledge-intelligence.js" defer></script>
   <script src="research-evidence.js" defer></script>
   <script src="deployment-diagnostics.js" defer></script>
+  <script src="experience.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
 <div class="shell">
   <aside class="sidebar" id="sidebar-nav" aria-label="Main navigation">
-    <a class="brand" href="#overview"><span class="brand-icon">↗</span><span>whatnext<span class="brand-dot">.</span><small>YOUR KNOWLEDGE GPS</small></span></a>
-    <div class="nav-label">WORKSPACE</div>
-    <nav class="nav">
-      <button class="nav-item active" data-view="overview"><span class="nav-icon">◈</span> Overview</button>
-      <button class="nav-item" data-view="roadmap"><span class="nav-icon">⌁</span> Learning roadmap</button>
-      <button class="nav-item" data-view="knowledge-graph"><span class="nav-icon">◎</span> Knowledge graph</button>
-      <button class="nav-item" data-view="assessment"><span class="nav-icon">✓</span> Skill checks</button>
-      <button class="nav-item" data-view="skills"><span class="nav-icon">▦</span> Skill studio</button>
-      <button class="nav-item" data-view="search"><span class="nav-icon">⌕</span> Learning search</button>
-      <button class="nav-item" data-view="evidence"><span class="nav-icon">◫</span> Career intelligence</button>
-      <button class="nav-item" data-view="research"><span class="nav-icon">◉</span> Research data lab</button>
-      <button class="nav-item" data-view="pulse"><span class="nav-icon">◎</span> World pulse</button>
+    <a class="brand" href="#overview" aria-label="WhatNext home"><span class="brand-icon">W</span><span>WhatNext<span class="brand-dot">.</span><small>LEARNING, WITH DIRECTION</small></span></a>
+    <nav class="nav" aria-label="Main navigation">
+      <div class="nav-label">YOUR WORKSPACE</div>
+      <button class="nav-item active" data-view="overview"><span class="nav-icon" aria-hidden="true">⌂</span><span>Overview</span></button>
+      <button class="nav-item" data-view="roadmap"><span class="nav-icon" aria-hidden="true">↗</span><span>Learning roadmap</span></button>
+      <button class="nav-item" data-view="knowledge-graph"><span class="nav-icon" aria-hidden="true">◎</span><span>Knowledge graph</span></button>
+      <button class="nav-item" data-view="assessment"><span class="nav-icon" aria-hidden="true">✓</span><span>Skill checks</span></button>
+      <button class="nav-item" data-view="skills"><span class="nav-icon" aria-hidden="true">▦</span><span>Skill studio</span></button>
+      <div class="nav-label nav-label-secondary">DISCOVER &amp; ANALYZE</div>
+      <button class="nav-item" data-view="search"><span class="nav-icon" aria-hidden="true">⌕</span><span>Learning search</span></button>
+      <button class="nav-item" data-view="evidence"><span class="nav-icon" aria-hidden="true">◫</span><span>Career intelligence</span></button>
+      <button class="nav-item" data-view="research"><span class="nav-icon" aria-hidden="true">◉</span><span>Research data lab</span></button>
+      <button class="nav-item" data-view="pulse"><span class="nav-icon" aria-hidden="true">◌</span><span>World pulse</span></button>
+      <div class="nav-label nav-label-secondary">ACCOUNT</div>
+      <button class="nav-item" data-view="profile"><span class="nav-icon" aria-hidden="true">◉</span><span>Your profile</span></button>
     </nav>
     <div class="sidebar-bottom">
-      <div class="side-note"><div class="side-note-head">✦ Small steps, big direction.</div><p>One meaningful skill at a time. Your path adapts as you grow.</p></div>
-      <div class="side-source">BUILT ON REAL DATA<br><span>OECD PIAAC · O*NET · OpenAlex</span></div>
+      <div class="side-note"><div class="side-note-head">✦ Progress, not pressure.</div><p>Make your next move count. Your learning history stays in this browser.</p><span class="privacy-mark"><i></i> PRIVATE BY DEFAULT</span></div>
+      <div class="side-source">EVIDENCE-LED LEARNING<br><span>OECD PIAAC · O*NET · OpenAlex</span></div>
     </div>
   </aside>
 
-  <main class="main">
+  <button class="sidebar-scrim" id="sidebar-scrim" type="button" aria-label="Close navigation"></button>
+  <main class="main" id="main-content" tabindex="-1">
     <header class="topbar">
       <button class="mobile-menu" id="mobile-menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar-nav">☰</button>
       <div class="breadcrumb">MY WORKSPACE <span>/</span> <strong id="current-view">Overview</strong></div>
-      <div class="header-right"><form id="quick-search-form" class="quick-search" role="search"><label for="quick-search-query" class="sr-only">Search topics and learning resources</label><span aria-hidden="true">⌕</span><input id="quick-search-query" placeholder="Search skills, lessons, or Google…" maxlength="200" autocomplete="off"><button type="submit" aria-label="Search learning resources">Search</button></form><span class="live-tag"><i></i> Learning intelligence</span><span class="avatar" id="avatar">S</span></div>
+      <div class="header-right"><form id="quick-search-form" class="quick-search" role="search"><label for="quick-search-query" class="sr-only">Search topics and learning resources</label><span aria-hidden="true">⌕</span><input id="quick-search-query" placeholder="Search skills, topics, resources…" maxlength="200" autocomplete="off"><kbd class="search-shortcut" aria-hidden="true">⌘ K</kbd><button type="submit" aria-label="Search learning resources">Search</button></form><span class="live-tag"><i></i> YOUR LEARNING SPACE</span><span class="avatar" id="avatar">S</span></div>
     </header>
 
     <div class="content">
