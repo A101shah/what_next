@@ -22,7 +22,7 @@ test("graph interactions support keyboard access, zoom and drag-to-pan",()=>{
  assert.match(js,/tabindex="0"/);assert.match(js,/e\.key==="Enter"/);assert.match(js,/setZoom\(/);assert.match(js,/pointerdown/);assert.match(js,/pointermove/);
 });
 test("route mode retains its destination even when every prerequisite is already recorded",()=>{
- assert.match(js,/new Set\(\[\.\.\.routeIds,\.\.\.\(routeTarget\?\[routeTarget\]:\[\]\)\]\)/);
+ assert.match(js,/mode==="route"\)return routeTarget\?new Set\(\[\.\.\.ancestors\(routeTarget\),routeTarget\]\):new Set\(routeIds\)/);
 });
 test("graph workspace has responsive styling and focus states",()=>{
  assert.match(css,/\.kg-node:focus-visible/);assert.match(css,/@media\(max-width:480px\)/);assert.match(css,/\.kg-view-switch/);
