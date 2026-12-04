@@ -59,7 +59,7 @@
   }
   function currentFocusIds(all){
     if(mode==="all")return new Set(all.nodes.map(n=>n.concept_id));
-    if(mode==="route")return new Set(routeIds);
+    if(mode==="route")return new Set([...routeIds,...(routeTarget?[routeTarget]:[])]);
     if(!selectedId)return new Set(all.nodes.map(n=>n.concept_id));
     const focus=mode==="prerequisites"?ancestors(selectedId):descendants(selectedId);
     focus.add(selectedId);return focus;
@@ -130,7 +130,7 @@
   }
   function selectNode(id){
     if(!conceptMap().has(id))return;
-    $("#kg-career").value="all";$("#kg-domain").value="all";$("#kg-search").value="";
+    if(!visible.some(n=>n.concept_id===id)){$("#kg-career").value="all";$("#kg-domain").value="all";$("#kg-search").value="";}
     selectedId=id;mode="all";updateModeButtons();renderGraph();renderDetail(id);
     const node=$("#kg-canvas").querySelector('[data-kg-node="'+CSS.escape(id)+'"]');
     if(node){const wrap=$("#kg-canvas-wrap");wrap.scrollTo({left:Math.max(0,node.getBBox().x*zoom-wrap.clientWidth/2),top:Math.max(0,node.getBBox().y*zoom-wrap.clientHeight/2),behavior:"smooth"});}
