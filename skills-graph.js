@@ -36,6 +36,8 @@
     aws:["cloud-compute","cloud-storage","cloud-iam","cloud-networking","cloud-architecture","app-deployment"],
     azure:["cloud-compute","cloud-storage","cloud-iam","cloud-architecture"],
     "google cloud":["cloud-compute","cloud-storage","cloud-iam","cloud-architecture"],
+    "amazon web services aws":["cloud-compute","cloud-storage","cloud-iam","cloud-networking","cloud-architecture","app-deployment"],
+    "microsoft azure":["cloud-compute","cloud-storage","cloud-iam","cloud-architecture"],
     "microsoft power bi":["data-visualization","interactive-dashboards","kpi-dashboards"],
     "power bi":["data-visualization","interactive-dashboards","kpi-dashboards"],
     linux:["linux-shell","linux-permissions","containers-basics"],
@@ -196,10 +198,9 @@
       ctx.strokeStyle=e.type==="skill"?(hot?"rgba(103,178,255,.82)":"rgba(89,148,210,.37)"):e.type==="prerequisite"?(hot?"rgba(100,221,172,.8)":"rgba(93,184,149,.28)"):(hot?"rgba(166,145,255,.62)":"rgba(115,123,169,.22)");
       ctx.lineWidth=(hot?2:1)*(1/Math.max(.55,scale));ctx.setLineDash(e.type==="prerequisite"?[5,6]:[]);ctx.stroke();ctx.setLineDash([]);
     });
-    const searchMatches=model.nodes.filter(n=>visibleNode(n));
     model.nodes.forEach(n=>{
       if(!visibleNode(n))return;
-      const active=selected===n.id,dim=query&&!norm(n.label).includes(norm(query)),p=dim?.22:1;
+      const active=selected===n.id,dim=Boolean(query&&!norm(n.label).includes(norm(query))),p=dim?0.22:1;
       const r=(n.type==="group"?10:n.type==="skill"?7.5:6.5)+(active?3:0);
       const color=n.type==="group"?"#9b8cff":n.type==="skill"?"#67aaff":n.status==="passed"?"#67e3b0":"#70cda6";
       ctx.globalAlpha=p;
@@ -218,6 +219,8 @@
     ctx.restore();
     const info=$("#skills-graph-count");if(info){const skills=model.nodes.filter(n=>n.type==="skill").length,concepts=model.nodes.filter(n=>n.type==="concept").length;info.textContent=skills+" technologies · "+concepts+" recorded learning concepts · "+model.edges.length+" connections";}
     const empty=$("#skills-graph-empty");if(empty)empty.hidden=model.nodes.length>0;
+    const accessible=$("#skills-graph-accessible");
+    if(accessible)accessible.innerHTML=model.nodes.filter(visibleNode).map(n=>'<button type="button" data-skill-graph-node="'+esc(n.id)+'">'+esc(n.label)+' · '+esc(n.type==="group"?"Skill family":n.type==="skill"?"Declared technology":n.status==="passed"?"Practice check passed":"Recorded learning")+'</button>').join("");
   }
   function getHit(x,y){
     const wx=(x-offset.x)/scale,wy=(y-offset.y)/scale;
@@ -228,7 +231,7 @@
     if(!node){box.innerHTML='<div class="skills-graph-detail-empty"><span>◎</span><h3>Select a node</h3><p>Click a technology, category cluster or recorded learning concept to inspect its connections.</p></div>';return;}
     const neighbours=model.edges.filter(e=>e.source===node.id||e.target===node.id).map(e=>model.nodes.find(n=>n.id===(e.source===node.id?e.target:e.source))).filter(Boolean);
     const related=neighbours.filter(n=>n.type!=="group");
-    const status=node.type==="concept"?(node.status==="passed"?"Practice check passed":"Marked complete / self-reported"):"Self-reported";
+    const status=node.type==="group"?"Skill family":node.type==="concept"?(node.status==="passed"?"Practice check passed":"Marked complete / self-reported"):"Self-reported";
     const kind=node.type==="group"?"Skill category":node.type==="skill"?"Your declared technology":"Recorded learning concept";
     const extra=node.type==="skill"?"Adding this technology records your self-reported experience; it does not certify proficiency.":node.type==="concept"?"This concept is included because you completed its mapped topic or passed its short practice check.": "This cluster groups technologies with a shared taxonomy category.";
     box.innerHTML='<div class="skills-graph-detail-top"><span class="skills-graph-kind">'+esc(kind)+'</span><span class="skills-graph-status '+(node.status||node.type)+'">'+esc(status)+'</span></div><h3>'+esc(node.label)+'</h3><p>'+esc(node.description||extra)+'</p><div class="skills-graph-neighbours"><strong>'+related.length+' connected item'+(related.length===1?"":"s")+'</strong><div>'+related.slice(0,12).map(n=>'<span>'+esc(n.label)+'</span>').join("")+'</div></div>'+(node.type==="skill"?'<p class="skills-graph-hint">To remove or edit this skill, use “My declared skills” below.</p>':"");
@@ -262,7 +265,8 @@
     canvas.addEventListener("pointercancel",onPointerUp);
     canvas.addEventListener("wheel",e=>{e.preventDefault();const r=canvas.getBoundingClientRect();zoomAt(scale*(e.deltaY<0?1.1:.9),e.clientX-r.left,e.clientY-r.top);},{passive:false});
     $("#skills-graph-search")?.addEventListener("input",e=>{query=e.target.value.trim();draw();});
-    $("#skills-graph-view")?.addEventListener("change",e=>{view=e.target.value;draw();});
+    $("#skills-graph-view")?.addEventListener("change",e=>{view=e.target.value;if(selected&&!visibleNode(model.nodes.find(n=>n.id===selected)||{}))select(null);draw();});
+    $("#skills-graph-accessible")?.addEventListener("click",e=>{const button=e.target.closest("[data-skill-graph-node]");if(button)select(model.nodes.find(n=>n.id===button.dataset.skillGraphNode));});
     $("#skills-graph-zoom-in")?.addEventListener("click",()=>zoomAt(scale*1.18));
     $("#skills-graph-zoom-out")?.addEventListener("click",()=>zoomAt(scale/1.18));
     $("#skills-graph-fit")?.addEventListener("click",fitView);
