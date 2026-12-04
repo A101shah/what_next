@@ -658,3 +658,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .kg-workspace-head p{max-width:720px}
 .kg-view-switch{flex-wrap:wrap}
 @media(max-width:600px){.kg-personal-empty{margin:35px 10px;padding:18px}.kg-personal-svg .kg-personal-headers text{font-size:9px}}
+
+.kg-filters.personal-view{grid-template-columns:minmax(250px,460px);max-width:480px}
+@media(max-width:720px){.kg-filters.personal-view{grid-template-columns:1fr;max-width:none}}
