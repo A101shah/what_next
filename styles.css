@@ -636,3 +636,25 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 /* Personal skill inventory layer inside the knowledge graph workspace. */
 .kg-personal-layer{margin-top:18px;padding:20px 22px;border:1px solid rgba(111,158,216,.2);border-radius:16px;background:linear-gradient(145deg,rgba(22,38,61,.82),rgba(13,23,39,.9))}.kg-personal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:17px}.kg-personal-head h4{margin:7px 0 5px;color:#edf4ff;font-size:15px}.kg-personal-head p{margin:0;color:#91a5c0;font-size:11px;line-height:1.6}.kg-personal-skills{display:grid;gap:14px}.kg-personal-group{display:grid;gap:8px}.kg-personal-category{color:#8dbfff;font-size:9px;font-weight:800;letter-spacing:1.15px;text-transform:uppercase}.kg-personal-skill{display:inline-flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid rgba(105,161,228,.25);border-radius:9px;background:rgba(56,105,163,.15);color:#dcecff;font-size:11px}.kg-personal-skill:hover{border-color:rgba(124,184,255,.65);background:rgba(56,105,163,.28)}.kg-personal-skill small{color:#8dbfff}.kg-personal-group .kg-chip-list{display:flex;flex-wrap:wrap;gap:7px}.kg-detail-note{margin-top:17px;padding-top:13px;border-top:1px solid rgba(135,163,202,.14);color:#8fa3bd;font-size:10px;line-height:1.65}
 @media(max-width:650px){.kg-personal-layer{padding:16px}.kg-personal-head{flex-direction:column}.kg-personal-head>.outline-btn{align-self:flex-start}}
+
+
+/* Knowledge graph: personal achieved-skills view is the default. */
+.kg-mode-hidden{display:none!important}
+.kg-personal-svg .kg-personal-headers text{fill:#85a9d5;font-size:10px;font-weight:850;letter-spacing:1.3px}
+.kg-personal-svg .kg-personal-headers line{stroke:rgba(127,164,211,.25);stroke-width:1;stroke-dasharray:4 7}
+.kg-personal-svg .kg-personal-skill-node{cursor:pointer;outline:none}
+.kg-personal-svg .kg-personal-skill-node rect{fill:rgba(45,91,145,.36);stroke:rgba(111,173,242,.56);stroke-width:1.2;transition:fill .16s,stroke .16s}
+.kg-personal-svg .kg-personal-skill-node circle{fill:#8fc4ff;stroke:#d4e9ff;stroke-width:1}
+.kg-personal-svg .kg-personal-skill-node text{fill:#e1efff;font-size:11px;font-weight:700;pointer-events:none}
+.kg-personal-svg .kg-personal-skill-node:hover rect,.kg-personal-svg .kg-personal-skill-node.selected rect,.kg-personal-svg .kg-personal-skill-node:focus-visible rect{fill:rgba(55,111,180,.55);stroke:#a8d1ff;stroke-width:2}
+.kg-personal-svg .kg-personal-skill-node:focus-visible{outline:none}
+.kg-personal-svg .kg-edge.personal-skill-link{stroke:#7eade4;stroke-width:1.7;opacity:.7;marker-end:none}
+.kg-personal-svg .kg-edge.personal-prerequisite-link{stroke:#66caa9;stroke-width:1.25;opacity:.38;marker-end:none;stroke-dasharray:3 4}
+.kg-personal-empty{max-width:650px;margin:90px auto;padding:35px;text-align:center;color:#a9bbd2}
+.kg-personal-empty>span{display:inline-grid;place-items:center;width:54px;height:54px;border:1px solid rgba(116,175,241,.35);border-radius:16px;background:rgba(74,144,226,.13);color:#9bc8ff;font-size:27px}
+.kg-personal-empty h3{margin:16px 0 8px;color:#eef5ff}
+.kg-personal-empty p{font-size:12px;line-height:1.75}
+.kg-personal-empty button{margin-top:14px;padding:10px 16px}
+.kg-workspace-head p{max-width:720px}
+.kg-view-switch{flex-wrap:wrap}
+@media(max-width:600px){.kg-personal-empty{margin:35px 10px;padding:18px}.kg-personal-svg .kg-personal-headers text{font-size:9px}}
