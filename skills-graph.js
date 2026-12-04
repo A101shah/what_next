@@ -287,7 +287,7 @@
       graph=g;taxonomy=t&&Array.isArray(t.terms)?t:null;
       bind();resize();refresh(true);
       const viewNode=$("#view-skills");
-      if(typeof MutationObserver!=="undefined")new MutationObserver(()=>{if(viewNode.classList.contains("active"))refresh(true);}).observe(viewNode,{attributes:true,attributeFilter:["class"]});
+      if(typeof MutationObserver!=="undefined")new MutationObserver(()=>{if(viewNode.classList.contains("active")){resize();refresh(true);}}).observe(viewNode,{attributes:true,attributeFilter:["class"]});
     }catch(err){const mount=$("#skills-graph-detail");if(mount)mount.innerHTML='<p class="quiet-state">Your skill graph could not load: '+esc(err.message)+'</p>';}
   }
   root.WhatNextSkillGraph={refresh:()=>refresh(true),select,fit:fitView};
